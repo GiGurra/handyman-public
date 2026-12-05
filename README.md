@@ -2,10 +2,6 @@
 
 [![Play Handyman](https://img.shields.io/badge/%E2%96%B6%20Play%20Handyman-handyman.gigurra.se-c8852f?style=for-the-badge)](https://handyman.gigurra.se)
 
-Plays in the browser, free, no sign-up. To install it as an app: on Android, Chrome offers *Install* (or ⋮ → *Add to Home screen*);
-on iPhone, Safari's Share → *Add to Home Screen*; on desktop, the install icon in Chrome's
-or Edge's address bar. Once installed it plays offline too.
-
 A puzzle game for the browser: there's a hole in the floor and a plank beside it. Saw the plank
 into pieces, then move, turn and snap them into place to fix the floor, in as few cuts as you can.
 
@@ -25,6 +21,16 @@ into pieces, then move, turn and snap them into place to fix the floor, in as fe
 
 Made by Johan Kjölhede and Gabriel Klappenbach, who first designed and built it together, with
 Claude Opus 5.5 rebuilding it for the web.
+
+## Installing it as an app
+
+It plays in the browser, free and with no sign-up, and installs like an app:
+
+- **Android:** Chrome offers *Install* (or ⋮ → *Add to Home screen*)
+- **iPhone / iPad:** Safari's Share → *Add to Home Screen*
+- **Desktop:** the install icon in Chrome's or Edge's address bar
+
+Once installed it plays offline too.
 
 ## Running it
 
