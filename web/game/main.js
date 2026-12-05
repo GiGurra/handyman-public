@@ -366,7 +366,7 @@ function reduceMotion() {
 
 let boldDots = false;
 try { boldDots = localStorage.getItem('handyman.boldDots') === '1'; } catch { /* */ }
-// Settings > Try new things: a see-through held piece, the hole's edge over it.
+// Settings: a see-through held piece, the hole's edge over it.
 let heldOpacity = 0.5, holeOutline = true; // the defaults: half see-through, edge shown
 try {
   const v = parseFloat(localStorage.getItem('handyman.heldOpacity') ?? '');

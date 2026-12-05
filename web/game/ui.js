@@ -184,9 +184,13 @@ export function Settings({ s, onBack }) {
         <${Slider} label="Effects volume" value=${s.sfxVolume} disabled=${s.muted} onChange=${s.setSfxVolume}/>
         ${s.hasMusic ? html`<${Toggle} label="Music" on=${s.musicOn} onChange=${s.setMusic}/>
         <${Slider} label="Music volume" value=${s.musicVolume} disabled=${!s.musicOn || s.muted} onChange=${s.setMusicVolume}/>` : null}
-        <${Toggle} label="Clearer dots" on=${s.boldDots} onChange=${s.setBoldDots}/>
-        <${Toggle} label="Less motion" on=${s.reduceMotion} onChange=${s.setReduceMotion}/>
         ${s.canVibrate ? html`<${Toggle} label="Vibration" on=${s.haptics} onChange=${s.setHaptics}/>` : null}
+      </section>
+      <section>
+        <${Toggle} label="Clearer dots" on=${s.boldDots} onChange=${s.setBoldDots}/>
+        <${Slider} label=${`Held piece opacity (${Math.round(s.heldOpacity * 100)}%)`} value=${s.heldOpacity} min="0.3" max="1" onChange=${s.setHeldOpacity}/>
+        <${Toggle} label="Hole edge through held piece" on=${s.holeOutline} onChange=${s.setHoleOutline}/>
+        <${Toggle} label="Less motion" on=${s.reduceMotion} onChange=${s.setReduceMotion}/>
       </section>
       <section>
         <div class="row"><span>Plank wood</span><span class="muted"><span class="star on">${Icon.star}</span> ${s.stars}</span></div>
@@ -205,12 +209,6 @@ export function Settings({ s, onBack }) {
                 <button class="small" onClick=${() => setConfirm(false)}>Keep</button></span>`
             : html`<button class="small" onClick=${() => setConfirm(true)}>Reset…</button>`}
         </div>
-      </section>
-      <section class="trying">
-        <div class="row"><span>Try new things</span></div>
-        <p class="bnote">New, being tried out. Turn them off here if they get in the way.</p>
-        <${Slider} label=${`Held piece opacity (${Math.round(s.heldOpacity * 100)}%)`} value=${s.heldOpacity} min="0.3" max="1" onChange=${s.setHeldOpacity}/>
-        <${Toggle} label="Hole edge through held piece" on=${s.holeOutline} onChange=${s.setHoleOutline}/>
       </section>
       <${MoveProgress} s=${s}/>
       ${s.canInstall ? html`<section><div class="row"><span>Play it like an app, offline too</span>
