@@ -1,5 +1,7 @@
 # Handyman
 
+[![ci](https://github.com/GiGurra/handyman-public/actions/workflows/ci.yml/badge.svg)](https://github.com/GiGurra/handyman-public/actions/workflows/ci.yml)
+
 A puzzle game for the browser: there's a hole in the floor and a plank beside it. Saw the plank
 into pieces, then move, turn and snap them into place to fix the floor, in as few cuts as you can.
 
