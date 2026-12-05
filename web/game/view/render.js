@@ -405,7 +405,7 @@ export class Renderer {
       (l > 0.02 ? raised : resting).push([s, d, l]);
     }
     // A shadow is two layers (a far, darker one and a near, soft one). Layer: 0, 1 or both.
-    // Opt-in settings (Settings > Try new things): the held piece see-through, down to
+    // Settings > Try new things: the held piece see-through, down to
     // heldOpacity as it lifts; and the hole's edge drawn over it.
     const see = (l) => 1 - (1 - (this.heldOpacity ?? 1)) * l;
     const shadow = ([, d, l], layer = -1) => {

@@ -366,12 +366,12 @@ function reduceMotion() {
 
 let boldDots = false;
 try { boldDots = localStorage.getItem('handyman.boldDots') === '1'; } catch { /* */ }
-// Opt-in, being tried out (Settings > Try new things): a see-through held piece, the hole's edge over it.
-let heldOpacity = 1, holeOutline = false;
+// Settings > Try new things: a see-through held piece, the hole's edge over it.
+let heldOpacity = 0.5, holeOutline = true; // the defaults: half see-through, edge shown
 try {
-  const v = parseFloat(localStorage.getItem('handyman.heldOpacity'));
+  const v = parseFloat(localStorage.getItem('handyman.heldOpacity') ?? '');
   if (Number.isFinite(v)) heldOpacity = Math.min(1, Math.max(0.3, v));
-  holeOutline = localStorage.getItem('handyman.holeOutline') === '1';
+  holeOutline = localStorage.getItem('handyman.holeOutline') !== '0';
 } catch { /* */ }
 const counts = new Counts();
 const finishedHere = new Set(); // floors finished this session

@@ -208,7 +208,7 @@ export function Settings({ s, onBack }) {
       </section>
       <section class="trying">
         <div class="row"><span>Try new things</span></div>
-        <p class="bnote">Being tried out: off until you turn them on.</p>
+        <p class="bnote">New, being tried out. Turn them off here if they get in the way.</p>
         <${Slider} label=${`Held piece opacity (${Math.round(s.heldOpacity * 100)}%)`} value=${s.heldOpacity} min="0.3" max="1" onChange=${s.setHeldOpacity}/>
         <${Toggle} label="Hole edge through held piece" on=${s.holeOutline} onChange=${s.setHoleOutline}/>
       </section>
