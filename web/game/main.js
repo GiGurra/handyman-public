@@ -28,6 +28,23 @@ const music = new Music(audio);
 const coach = new Coach();
 coach.handleOf = (s) => handleFor(s, (S.lastPointer === 'mouse' ? desktop : mobile).handleGap(), S.level?.playArea);
 const unlock = () => { audio.unlock(); music.unlock(); };
+// Browsers let a page start sound only after the player's first tap, click or key, except
+// where they trust the site (Chrome: an app installed on Android, or a site often played on
+// desktop). So: try once at start (music begins at once where that's allowed), and let the
+// first interaction anywhere start it otherwise, not only on the UI's buttons.
+const firstGesture = () => {
+  unlock();
+  if (audio.ctx?.state === 'running') for (const t of ['pointerdown', 'pointerup', 'keydown', 'touchend']) removeEventListener(t, firstGesture, true);
+};
+for (const t of ['pointerdown', 'pointerup', 'keydown', 'touchend']) addEventListener(t, firstGesture, true);
+// Never in the way: if this fails or the browser says no, the first interaction starts it.
+function tryAutoplay() {
+  try {
+    if (navigator.getAutoplayPolicy?.('audiocontext') === 'disallowed') return;
+    audio.unlock(); // the context starts running only where the browser allows sound now
+    setTimeout(() => { try { if (audio.ctx?.state === 'running') music.unlock(); } catch { /* the first tap will */ } }, 250);
+  } catch { /* the first tap will */ }
+}
 
 
 const S = {
@@ -699,6 +716,7 @@ async function boot() {
   renderer.wood = woodsUnlocked().some((w) => w.id === wood) ? wood : 'pine';
   renderer.onNail = (i) => { if (S.screen === 'play') audio.nail(i); };
   ui();
+  tryAutoplay();
   fetch('/version').then((r) => r.text()).then((v) => { S.version = v.trim().slice(0, 12); }).catch(() => {});
   await loadLevels();
   ui();
