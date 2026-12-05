@@ -82,6 +82,7 @@ export function Menu({ onSettings, onMaker, onPlay, onLevels, onRandom, onDaily,
 
 export function RandomPick({ kinds, onPick, onBack, past = [], onPast, shiftBest = null }) {
   return html`<div class="screen menu random-pick">
+    <button class="icon corner-left" aria-label="back" onClick=${onBack}>${Icon.back}</button>
     <h2>Random floor</h2>
     <p class="tagline">A new floor every time. How tricky?</p>
     <div class="menu-buttons">
@@ -90,7 +91,6 @@ export function RandomPick({ kinds, onPick, onBack, past = [], onPast, shiftBest
         <p class="tagline">Missed a daily floor?</p>
         <div class="chips">${past.map((p) => html`<button class="chip" onClick=${() => onPast(p.day)}>#${p.num}${p.stars ? html` <${Stars} n=${p.stars}/>` : null}</button>`)}</div>
       </div>` : null}
-      <button class="link" onClick=${onBack}>Back</button>
     </div>
   </div>`;
 }

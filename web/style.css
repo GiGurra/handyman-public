@@ -129,6 +129,8 @@ button.icon.big-icon svg { width: 32px; height: 32px; }
 .menu-buttons { display: flex; flex-direction: column; gap: 0.9rem; }
 .progress { color: var(--muted); margin: 0; text-shadow: 0 1px 3px #000, 0 0 10px rgba(0, 0, 0, 0.8); }
 .corner { position: absolute; top: max(16px, env(safe-area-inset-top)); right: 16px; display: flex; gap: 10px; }
+/* Back, always at the top left (as in the level bar and the other screens' headers) */
+.corner-left { position: absolute; top: max(16px, env(safe-area-inset-top)); left: max(16px, env(safe-area-inset-left)); z-index: 1; }
 
 .levels { background: rgba(20, 15, 12, 0.88); }
 .levels header, .settings header { width: 100%; max-width: 760px; display: flex; align-items: center; gap: 1rem; }
