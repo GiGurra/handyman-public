@@ -1,0 +1,60 @@
+# Publishes the game to GitHub Pages (https://handyman.gigurra.se) on every push to main:
+# tests, then the static export (handyman --export) with the licensed music added from the
+# private repo GiGurra/handyman-music (read-only deploy key in the MUSIC_KEY secret). The
+# music is only ever part of the published site, never committed here. Forks have no
+# MUSIC_KEY, so this runs in GiGurra/handyman-public only.
+name: pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.repository == 'GiGurra/handyman-public'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: make test
+      - name: Music (licensed, from the private music repo)
+        env:
+          KEY: ${{ secrets.MUSIC_KEY }}
+        run: |
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s\n' "$KEY" > ~/.ssh/id_ed25519 && chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -t ed25519 github.com >> ~/.ssh/known_hosts 2>/dev/null
+          git clone -q --depth 1 git@github.com:GiGurra/handyman-music.git "$RUNNER_TEMP/music"
+          cp "$RUNNER_TEMP"/music/*.mp3 web/music/
+          rm -f ~/.ssh/id_ed25519
+          ls web/music
+      - name: Static site
+        run: |
+          CGO_ENABLED=0 go build -ldflags "-X main.version=$GITHUB_SHA" -o handyman .
+          ./handyman --export _site
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+          retention-days: 1
+      - id: deployment
+        uses: actions/deploy-pages@v4

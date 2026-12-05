@@ -2,6 +2,8 @@
 
 [![ci](https://github.com/GiGurra/handyman-public/actions/workflows/ci.yml/badge.svg)](https://github.com/GiGurra/handyman-public/actions/workflows/ci.yml)
 
+**Play it at https://handyman.gigurra.se**
+
 A puzzle game for the browser: there's a hole in the floor and a plank beside it. Saw the plank
 into pieces, then move, turn and snap them into place to fix the floor, in as few cuts as you can.
 
@@ -23,6 +25,7 @@ Needs Go (see `go.mod`) and, for the tests, Node.
 make run     # http://127.0.0.1:8080, serving web/ from disk (live edits)
 make test    # go vet, Go tests and the client's node tests
 make build   # one self-contained binary: ./handyman --addr :8080
+./handyman --export dist   # or: the whole site as static files, for any static host
 ```
 
 The game is one Go binary serving an embedded client: plain ES modules, Preact + htm, WebGL2 for
@@ -31,7 +34,8 @@ the floor, Web Audio for the sound. Graphics and sound effects are generated in 
 ## Music
 
 The hosted game's music is licensed for that game only and isn't part of this source, so a build
-from here has no music (its controls are hidden). Put MP3s you have the rights to in `web/music/`
+from here has no music (its controls are hidden). The site at handyman.gigurra.se is built from
+this repo by `.github/workflows/pages.yml`, which adds the music from a private repo. Put MP3s you have the rights to in `web/music/`
 to get a playlist; see `web/music/README.md`.
 
 ## Licence
