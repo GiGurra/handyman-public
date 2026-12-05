@@ -137,7 +137,7 @@ export class Renderer {
     return b;
   }
 
-  drawFill(shape, kind, { offset = [0, 0], color = [0, 0, 0, 0], glow = 0, seed = 0 } = {}) {
+  drawFill(shape, kind, { offset = [0, 0], color = [0, 0, 0, 0], glow = 0, seed = 0, alpha = 1 } = {}) {
     const gl = this.gl, f = this.fill;
     const b = this.polyBuffers(shape.woe);
     gl.useProgram(f.p);
@@ -147,6 +147,7 @@ export class Renderer {
     gl.uniform1f(f.u.u_seed, seed);
     gl.uniform4fv(f.u.u_color, color);
     gl.uniform1f(f.u.u_glow, glow);
+    gl.uniform1f(f.u.u_alpha, alpha);
     gl.bindBuffer(gl.ARRAY_BUFFER, b.vbo);
     const loc = f.a('a_pos');
     gl.enableVertexAttribArray(loc);
@@ -198,7 +199,7 @@ export class Renderer {
   }
 
   /** Bevel on a piece: lit edges along the light, shaded opposite; dark outline. */
-  bevel(shape, w) {
+  bevel(shape, w, alpha = 1) {
     const pts = shape.vertices;
     const cw = isCw(pts);
     const inner = insetPoints(pts, w, cw);
@@ -208,11 +209,11 @@ export class Renderer {
       const d = norm2({ x: pts[j].x - pts[i].x, y: pts[j].y - pts[i].y });
       const out = cw ? { x: -d.y, y: d.x } : { x: d.y, y: -d.x };
       const lit = out.x * LIGHT.x + out.y * LIGHT.y;
-      const col = lit > 0 ? [1, 0.93, 0.8, 0.45 * lit] : [0.12, 0.06, 0.02, -0.5 * lit];
+      const col = lit > 0 ? [1, 0.93, 0.8, 0.45 * lit * alpha] : [0.12, 0.06, 0.02, -0.5 * lit * alpha];
       const fade = [col[0], col[1], col[2], 0];
       this.quad4(pts[i], pts[j], inner[j], inner[i], col, col, fade, fade);
     }
-    for (let i = 0; i < n; i++) this.line(pts[i], pts[(i + 1) % n], w * 0.35, [0.2, 0.11, 0.05, 0.85]);
+    for (let i = 0; i < n; i++) this.line(pts[i], pts[(i + 1) % n], w * 0.35, [0.2, 0.11, 0.05, 0.85 * alpha]);
     for (let i = 0; i < n; i++) this.disc(pts[i], w * 0.175, [0.2, 0.11, 0.05, 0.85]);
   }
 
@@ -404,10 +405,14 @@ export class Renderer {
       (l > 0.02 ? raised : resting).push([s, d, l]);
     }
     // A shadow is two layers (a far, darker one and a near, soft one). Layer: 0, 1 or both.
+    // Opt-in settings (Settings > Try new things): the held piece see-through, down to
+    // heldOpacity as it lifts; and the hole's edge drawn over it.
+    const see = (l) => 1 - (1 - (this.heldOpacity ?? 1)) * l;
     const shadow = ([, d, l], layer = -1) => {
       const off = [-(0.06 + 0.16 * l), -0.09 - 0.24 * l]; // away from LIGHT
-      if (layer !== 1) this.drawFill(d, 2, { offset: off, color: [0, 0, 0, 0.38 - 0.12 * l] });
-      if (layer !== 0) this.drawFill(d, 2, { offset: [off[0] * 0.5, off[1] * 0.5], color: [0, 0, 0, 0.15] });
+      const k = see(l); // a see-through piece casts a lighter shadow
+      if (layer !== 1) this.drawFill(d, 2, { offset: off, color: [0, 0, 0, (0.38 - 0.12 * l) * k] });
+      if (layer !== 0) this.drawFill(d, 2, { offset: [off[0] * 0.5, off[1] * 0.5], color: [0, 0, 0, 0.15 * k] });
     };
     // Resting shadows: each layer darkens a pixel at most once (a stencil bit per layer),
     // so where shadows overlap they stay the plain shadow colour instead of stacking.
@@ -426,13 +431,21 @@ export class Renderer {
       const kind = materialKind(s.material) === 'hole' ? 1 : 0;
       const glow = level.completed ? 0.04 + 0.22 * this.completeGlow : 0;
       const hov = view.hover?.shapeId === s.id ? 0.07 : 0;
-      this.drawFill(d, kind, { seed: 0.37, glow, color: [1, 0.95, 0.85, 0.08 * l + hov] });
-      this.bevel(d, 0.1);
+      const a = see(l);
+      this.drawFill(d, kind, { seed: 0.37, glow, color: [1, 0.95, 0.85, 0.08 * l + hov], alpha: a });
+      this.bevel(d, 0.1, a);
       this.flush();
     };
     restingShadows();
     resting.forEach(piece);
     for (const r of raised) { shadow(r); piece(r); }
+    // The hole's edge over a held piece, fading in as it lifts.
+    const held = raised.reduce((m, [, , l]) => Math.max(m, l), 0);
+    if (this.holeOutline && held > 0.02 && !level.noHole && !level.completed) {
+      const g = level.puzzleMerged.vertices;
+      for (let i = 0; i < g.length; i++) this.line(g[i], g[(i + 1) % g.length], Math.max(0.025, px * 1.6), [1, 0.97, 0.9, 0.6 * held]);
+      this.flush();
+    }
 
     // Nails, hammered in one by one when the floor is fixed.
     if (this.nails?.length && level.completed) {

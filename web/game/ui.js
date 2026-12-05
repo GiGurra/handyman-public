@@ -125,9 +125,9 @@ const Toggle = ({ on, onChange, label }) => html`<label class="row">
   <button class=${on ? 'switch on' : 'switch'} role="switch" aria-checked=${on} aria-label=${label} onClick=${() => onChange(!on)}><span/></button>
 </label>`;
 
-const Slider = ({ value, onChange, label, disabled }) => html`<label class="row">
+const Slider = ({ value, onChange, label, disabled, min = 0, max = 1, step = 0.05 }) => html`<label class="row">
   <span>${label}</span>
-  <input type="range" min="0" max="1" step="0.05" value=${value} disabled=${disabled}
+  <input type="range" min=${min} max=${max} step=${step} value=${value} disabled=${disabled}
     onInput=${(e) => onChange(parseFloat(e.currentTarget.value))}/>
 </label>`;
 
@@ -205,6 +205,12 @@ export function Settings({ s, onBack }) {
                 <button class="small" onClick=${() => setConfirm(false)}>Keep</button></span>`
             : html`<button class="small" onClick=${() => setConfirm(true)}>Reset…</button>`}
         </div>
+      </section>
+      <section class="trying">
+        <div class="row"><span>Try new things</span></div>
+        <p class="bnote">Being tried out: off until you turn them on.</p>
+        <${Slider} label=${`Held piece opacity (${Math.round(s.heldOpacity * 100)}%)`} value=${s.heldOpacity} min="0.3" max="1" onChange=${s.setHeldOpacity}/>
+        <${Toggle} label="Hole edge through held piece" on=${s.holeOutline} onChange=${s.setHoleOutline}/>
       </section>
       <${MoveProgress} s=${s}/>
       ${s.canInstall ? html`<section><div class="row"><span>Play it like an app, offline too</span>

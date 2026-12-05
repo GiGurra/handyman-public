@@ -366,6 +366,13 @@ function reduceMotion() {
 
 let boldDots = false;
 try { boldDots = localStorage.getItem('handyman.boldDots') === '1'; } catch { /* */ }
+// Opt-in, being tried out (Settings > Try new things): a see-through held piece, the hole's edge over it.
+let heldOpacity = 1, holeOutline = false;
+try {
+  const v = parseFloat(localStorage.getItem('handyman.heldOpacity'));
+  if (Number.isFinite(v)) heldOpacity = Math.min(1, Math.max(0.3, v));
+  holeOutline = localStorage.getItem('handyman.holeOutline') === '1';
+} catch { /* */ }
 const counts = new Counts();
 const finishedHere = new Set(); // floors finished this session
 const countedRandoms = new Set();
@@ -415,6 +422,9 @@ function settingsModel() {
     setMusicVolume: (v) => { unlock(); music.setVolume(v); ui(); },
     boldDots,
     setBoldDots: (on) => { boldDots = on; try { localStorage.setItem('handyman.boldDots', on ? '1' : '0'); } catch { /* */ } S.dirty = true; audio.click(); ui(); },
+    heldOpacity, holeOutline,
+    setHeldOpacity: (v) => { heldOpacity = Math.min(1, Math.max(0.3, v)); try { localStorage.setItem('handyman.heldOpacity', String(heldOpacity)); } catch { /* */ } ui(); },
+    setHoleOutline: (on) => { holeOutline = on; try { localStorage.setItem('handyman.holeOutline', on ? '1' : '0'); } catch { /* */ } audio.click(); ui(); },
     reduceMotion: reduceMotion(),
     setReduceMotion: (on) => { try { localStorage.setItem('handyman.reduceMotion', on ? '1' : '0'); } catch { /* */ } lessMotion = on; audio.click(); ui(); },
     setHaptics: (on) => { haptics = on; try { localStorage.setItem('handyman.haptics', on ? '1' : '0'); } catch { /* */ } buzz(20); ui(); },
@@ -620,6 +630,8 @@ function frame(t) {
   renderer.resize(W, H, Math.min(2, devicePixelRatio || 1));
   renderer.reducedMotion = reduceMotion();
   renderer.boldDots = boldDots;
+  renderer.heldOpacity = heldOpacity;
+  renderer.holeOutline = holeOutline;
   // (with less motion the menu background is one still floor)
   const L = S.screen === 'play' ? S.level : S.screen === 'maker' ? makerLevel() : attract.step(renderer.reducedMotion ? 0 : dt, renderer);
   if (L) {

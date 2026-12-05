@@ -12,7 +12,7 @@ const MAX_CODE = 400_000;
 // What a code may carry, and how each entry merges with what this device already has.
 const BEST = 'handyman.progress', DAILY = 'handyman.daily', COUNTS = 'handyman.counts', MINE = 'handyman.myFloors',
   SHIFT = 'handyman.shift', OLD_DONE = 'handyman.done', IN_PROGRESS = 'handyman.inProgress';
-const SETTINGS = ['handyman.boldDots', 'handyman.haptics', 'handyman.music', 'handyman.musicVolume', 'handyman.muted',
+const SETTINGS = ['handyman.boldDots', 'handyman.haptics', 'handyman.heldOpacity', 'handyman.holeOutline', 'handyman.music', 'handyman.musicVolume', 'handyman.muted',
   'handyman.reduceMotion', 'handyman.sfxVolume', 'handyman.wood'];
 const KEYS = [BEST, DAILY, COUNTS, MINE, SHIFT, OLD_DONE, IN_PROGRESS, ...SETTINGS];
 

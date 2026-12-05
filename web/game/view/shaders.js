@@ -195,6 +195,7 @@ uniform int u_kind; // 0 plank, 1 hole, 2 flat colour
 uniform float u_seed;
 uniform vec4 u_color; // flat colour, or a tint mixed in (rgb, a = amount)
 uniform float u_glow;
+uniform float u_alpha; // whole-piece opacity (premultiplied out)
 out vec4 o;
 ${NOISE}
 ${WOOD}
@@ -204,7 +205,7 @@ void main() {
   vec3 c = u_kind == 0 ? wood(v_local, u_seed) : dirt(v_world);
   c = mix(c, u_color.rgb, u_color.a);
   c += u_glow * vec3(1.0, 0.78, 0.35);
-  o = vec4(c, 1.0);
+  o = vec4(c * u_alpha, u_alpha);
 }`;
 
 // Coloured triangles in world space: strips, dots, lines, particles.
