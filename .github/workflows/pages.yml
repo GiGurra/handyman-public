@@ -1,4 +1,5 @@
-# Publishes the game to GitHub Pages (https://handyman.gigurra.se) on every push to main:
+# Publishes the game to GitHub Pages (https://handyman.gigurra.se) on every push to main that
+# changes the game (a snapshot touching only docs, the licence, tools or CI is not a new version):
 # tests, then the static export (handyman --export) with the licensed music added from the
 # private repo GiGurra/handyman-music (read-only deploy key in the MUSIC_KEY secret). The
 # music is only ever part of the published site, never committed here. Forks have no
@@ -8,6 +9,11 @@ name: pages
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - '**/*.md'
+      - LICENSE
+      - 'tools/**'
+      - .github/workflows/ci.yml
   workflow_dispatch:
 
 permissions:
