@@ -5,7 +5,7 @@
 A puzzle game for the browser: there's a hole in the floor and a plank beside it. Saw the plank
 into pieces, then move, turn and snap them into place to fix the floor, in as few cuts as you can.
 
-- 98 procedurally generated floors in 8 chapters after a short tutorial, ordered by difficulty,
+- 98 levels in 8 chapters after a short tutorial, ordered by difficulty,
   with stars for matching par
 - a daily floor (the same for everyone, worked out on your device from the date), random floors,
   "Shift" runs of 8 generated floors, and a floor maker whose floors share as links
