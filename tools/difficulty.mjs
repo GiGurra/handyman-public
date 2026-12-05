@@ -1,7 +1,10 @@
 // How hard is each floor? Measures every level in web/levels/index.json and summarises
 // each chapter, to help order and name the chapters.
 //
-// Run: node tools/difficulty.mjs [--levels] [--json] [chapter ...]
+// Run: node tools/difficulty.mjs [--levels] [--json] [--check] [--fix] [chapter ...]
+//   --check: exit 1 if the chapters, or the floors within them, are not in order of score
+//            (the tutorial keeps its own order); a test runs this (web/game/levels.test.mjs)
+//   --fix:   rewrite web/levels/index.json in that order (level files untouched: progress keeps)
 //
 // Kinds of difficulty:
 //
@@ -29,7 +32,8 @@
 // the floors feel to play). Per chapter: the median and range of the score, and `rises`,
 // how steadily the chapter gets harder from its first floor to its last (1 = always).
 
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
 import { levelFromJSON } from '../web/game/model/loader.js';
 import { congruence, nextHint } from '../web/game/model/hints.js';
 
@@ -39,11 +43,8 @@ const NODE_LIMIT = 800_000;
 const LURED_BITS = 25; // the eye-led sawyer never gets there: counted as this hard
 const FOLLOWS = 0.8; // how often the eye-led sawyer takes the obvious cut
 
-const args = process.argv.slice(2);
-const showLevels = args.includes('--levels'), asJSON = args.includes('--json');
-const only = args.filter((a) => !a.startsWith('--'));
 const root = new URL('../web/levels/', import.meta.url);
-const index = JSON.parse(readFileSync(new URL('index.json', root), 'utf8'));
+const indexURL = new URL('index.json', root);
 
 // ---- the search ----
 
@@ -259,46 +260,112 @@ function fitting(L, json) {
   return { pieces: placed, turns, oddTurns, holeCorners, solved: L.isComplete() };
 }
 
-// ---- run ----
+// ---- measuring and ordering ----
 
 const median = (xs) => { const s = xs.slice().sort((a, b) => a - b); return s.length ? (s[(s.length - 1) >> 1] + s[s.length >> 1]) / 2 : NaN; };
 const f1 = (x) => (Number.isFinite(x) ? x.toFixed(1) : '∞');
-const results = [];
-for (const g of index.groups) {
-  if (only.length && !only.includes(g.id)) continue;
-  for (const [i, file] of g.levels.entries()) {
-    const json = JSON.parse(readFileSync(new URL(file, root), 'utf8'));
-    const par = json.puzzle.length - json.shapes.length;
-    const r = { chapter: g.id, title: g.title, n: i + 1, file, par, planks: json.shapes.length };
-    try { Object.assign(r, sawing(levelFromJSON(file, json), par)); r.misled = r.ledBits - r.bits; } catch (e) { r.bits = NaN; r.note = e.message; }
-    Object.assign(r, fitting(levelFromJSON(file, json), json));
-    r.score = Object.entries(WEIGHTS).reduce((s, [k, w]) => s + w * (Number.isFinite(r[k]) ? r[k] : 0), 0);
-    results.push(r);
-    if (showLevels && !asJSON) {
-      console.log(`${g.id.padEnd(11)}${String(r.n).padStart(3)}  score ${f1(r.score).padStart(5)}  bits ${f1(r.bits).padStart(5)}  led ${f1(r.ledBits).padStart(5)} (${r.misled >= 0 ? '+' : ''}${f1(r.misled)})  fits ${r.edgeFits ?? '-'} lures ${r.lures ?? '-'}  par ${par}  first cuts ${String(r.firstCuts ?? '-').padStart(3)}  pieces ${r.pieces}  turns ${r.turns} (odd ${r.oddTurns})  corners ${r.holeCorners}${r.solutionSets > 1 ? `  (${r.solutionSets} ways)` : ''}${r.note ? '  ' + r.note : ''}`);
+
+/** Every measure of one floor, and its score. */
+export function measure(file, json = JSON.parse(readFileSync(new URL(file, root), 'utf8'))) {
+  const par = json.puzzle.length - json.shapes.length;
+  const r = { file, par, planks: json.shapes.length };
+  try { Object.assign(r, sawing(levelFromJSON(file, json), par)); r.misled = r.ledBits - r.bits; } catch (e) { r.bits = NaN; r.note = e.message; }
+  Object.assign(r, fitting(levelFromJSON(file, json), json));
+  r.score = Object.entries(WEIGHTS).reduce((s, [k, w]) => s + w * (Number.isFinite(r[k]) ? r[k] : 0), 0);
+  return r;
+}
+
+export const readIndex = () => JSON.parse(readFileSync(indexURL, 'utf8'));
+const FIXED = new Set(['tutorials']); // chapters in their own order, first
+const TIE = 0.05; // scores this close count as equal
+
+/** The index in order of difficulty: chapters by median score, floors by score (stable). */
+export function ordered(index, scoreOf) {
+  const groups = index.groups.map((g) => (FIXED.has(g.id) ? g
+    : { ...g, levels: g.levels.map((f, i) => [f, i]).sort((a, b) => (scoreOf(a[0]) - scoreOf(b[0])) || (a[1] - b[1])).map(([f]) => f) }));
+  const med = (g) => median(g.levels.map(scoreOf));
+  const fixed = groups.filter((g) => FIXED.has(g.id)), rest = groups.filter((g) => !FIXED.has(g.id));
+  rest.sort((a, b) => (med(a) - med(b)) || (groups.indexOf(a) - groups.indexOf(b)));
+  return { ...index, groups: [...fixed, ...rest] };
+}
+
+/** What is out of order, as sentences (empty: all in order). Ties within TIE pass. */
+export function problems(index, scoreOf) {
+  const out = [], med = (g) => median(g.levels.map(scoreOf));
+  const gs = index.groups.filter((g) => !FIXED.has(g.id));
+  index.groups.forEach((g, i) => { if (FIXED.has(g.id) && gs.length && i > index.groups.indexOf(gs[0])) out.push(`${g.title} should come first`); });
+  for (let i = 1; i < gs.length; i++) {
+    if (med(gs[i]) < med(gs[i - 1]) - TIE) out.push(`chapter ${gs[i].title} (median ${f1(med(gs[i]))}) is easier than ${gs[i - 1].title} before it (${f1(med(gs[i - 1]))})`);
+  }
+  for (const g of gs) {
+    for (let i = 1; i < g.levels.length; i++) {
+      const a = scoreOf(g.levels[i - 1]), b = scoreOf(g.levels[i]);
+      if (b < a - TIE) out.push(`${g.title} ${i + 1} (${g.levels[i]}, ${f1(b)}) is easier than ${g.title} ${i} (${f1(a)})`);
     }
   }
+  return out;
 }
-if (asJSON) { console.log(JSON.stringify(results, null, 1)); process.exit(0); }
 
-const chapters = index.groups.filter((g) => !only.length || only.includes(g.id)).map((g) => {
-  const rs = results.filter((r) => r.chapter === g.id);
-  const col = (k) => rs.map((r) => r[k]).filter(Number.isFinite);
-  // Does the chapter get harder as it goes? Rank correlation of position and score (1: it rises throughout).
-  const rank = (xs) => xs.map((x) => xs.filter((y) => y < x).length + (xs.filter((y) => y === x).length - 1) / 2);
-  const rp = rank(rs.map((r) => r.n)), rsc = rank(rs.map((r) => r.score)), m = (rs.length - 1) / 2;
-  const cov = rp.reduce((t, x, i) => t + (x - m) * (rsc[i] - m), 0);
-  const rises = cov / Math.sqrt(rp.reduce((t, x) => t + (x - m) ** 2, 0) * rsc.reduce((t, x) => t + (x - m) ** 2, 0) || 1);
-  return {
-    id: g.id, title: g.title, levels: rs.length, rises,
-    score: median(col('score')), lo: Math.min(...col('score')), hi: Math.max(...col('score')),
-    bits: median(col('bits')), misled: median(col('misled')), par: median(col('par')), firstCuts: median(col('firstCuts')),
-    turns: median(col('turns')), oddTurns: median(col('oddTurns')), pieces: median(col('pieces')), corners: median(col('holeCorners')),
-  };
-});
-console.log(`\n${'chapter (now in this order)'.padEnd(28)}score  (range)        bits  misled   par  1st cuts  pieces  turns  odd  corners  rises`);
-for (const c of chapters) {
-  console.log(`${(c.title + ' [' + c.levels + ']').padEnd(28)}${f1(c.score).padStart(5)}  (${f1(c.lo)}–${f1(c.hi)})`.padEnd(50)
-    + `${f1(c.bits).padStart(5)}  ${((c.misled >= 0 ? '+' : '') + f1(c.misled)).padStart(6)}  ${f1(c.par).padStart(4)}  ${f1(c.firstCuts).padStart(8)}  ${f1(c.pieces).padStart(6)}  ${f1(c.turns).padStart(5)}  ${f1(c.oddTurns).padStart(3)}  ${f1(c.corners).padStart(7)}  ${c.rises.toFixed(2).padStart(5)}`);
+/** index.json as the repo keeps it: one chapter per line. */
+export function formatIndex(index) {
+  const { groups, ...rest } = index;
+  const extra = Object.keys(rest).length ? JSON.stringify(rest).slice(1, -1) + ',' : '';
+  return `{${extra}"groups": [\n${groups.map((g) => '  ' + JSON.stringify(g)).join(',\n')}\n]}\n`;
 }
-console.log(`\nBy median score: ${chapters.slice().sort((a, b) => a.score - b.score).map((c) => c.title).join(' < ')}`);
+
+// ---- run ----
+
+if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
+  const args = process.argv.slice(2);
+  const showLevels = args.includes('--levels'), asJSON = args.includes('--json'), check = args.includes('--check'), fix = args.includes('--fix');
+  const only = args.filter((a) => !a.startsWith('--'));
+  const index = readIndex();
+  const results = [];
+  for (const g of index.groups) {
+    if (only.length && !only.includes(g.id)) continue;
+    for (const [i, file] of g.levels.entries()) {
+      const r = { chapter: g.id, title: g.title, n: i + 1, ...measure(file) };
+      results.push(r);
+      if (showLevels && !asJSON) {
+        console.log(`${g.id.padEnd(11)}${String(r.n).padStart(3)}  score ${f1(r.score).padStart(5)}  bits ${f1(r.bits).padStart(5)}  led ${f1(r.ledBits).padStart(5)} (${r.misled >= 0 ? '+' : ''}${f1(r.misled)})  fits ${r.edgeFits ?? '-'} lures ${r.lures ?? '-'}  par ${r.par}  first cuts ${String(r.firstCuts ?? '-').padStart(3)}  pieces ${r.pieces}  turns ${r.turns} (odd ${r.oddTurns})  corners ${r.holeCorners}${r.solutionSets > 1 ? `  (${r.solutionSets} ways)` : ''}${r.note ? '  ' + r.note : ''}`);
+      }
+    }
+  }
+  if (asJSON) { console.log(JSON.stringify(results, null, 1)); process.exit(0); }
+  const scores = new Map(results.map((r) => [r.file, r.score]));
+  const scoreOf = (f) => scores.get(f);
+  if ((check || fix) && only.length) { console.error('--check and --fix look at every chapter: leave out chapter names'); process.exit(2); }
+  if (fix) {
+    writeFileSync(indexURL, formatIndex(ordered(index, scoreOf)));
+    console.log('web/levels/index.json rewritten in order of difficulty');
+    process.exit(0);
+  }
+  if (check) {
+    const p = problems(index, scoreOf);
+    if (p.length) { console.error(`Out of order (make difficulty ARGS=--fix puts it right):\n  ${p.join('\n  ')}`); process.exit(1); }
+    console.log('Chapters and floors are in order of difficulty.');
+    process.exit(0);
+  }
+
+  const chapters = index.groups.filter((g) => !only.length || only.includes(g.id)).map((g) => {
+    const rs = results.filter((r) => r.chapter === g.id);
+    const col = (k) => rs.map((r) => r[k]).filter(Number.isFinite);
+    // Does the chapter get harder as it goes? Rank correlation of position and score (1: it rises throughout).
+    const rank = (xs) => xs.map((x) => xs.filter((y) => y < x).length + (xs.filter((y) => y === x).length - 1) / 2);
+    const rp = rank(rs.map((r) => r.n)), rsc = rank(rs.map((r) => r.score)), m = (rs.length - 1) / 2;
+    const cov = rp.reduce((t, x, i) => t + (x - m) * (rsc[i] - m), 0);
+    const rises = cov / Math.sqrt(rp.reduce((t, x) => t + (x - m) ** 2, 0) * rsc.reduce((t, x) => t + (x - m) ** 2, 0) || 1);
+    return {
+      id: g.id, title: g.title, levels: rs.length, rises,
+      score: median(col('score')), lo: Math.min(...col('score')), hi: Math.max(...col('score')),
+      bits: median(col('bits')), misled: median(col('misled')), par: median(col('par')), firstCuts: median(col('firstCuts')),
+      turns: median(col('turns')), oddTurns: median(col('oddTurns')), pieces: median(col('pieces')), corners: median(col('holeCorners')),
+    };
+  });
+  console.log(`\n${'chapter (now in this order)'.padEnd(28)}score  (range)        bits  misled   par  1st cuts  pieces  turns  odd  corners  rises`);
+  for (const c of chapters) {
+    console.log(`${(c.title + ' [' + c.levels + ']').padEnd(28)}${f1(c.score).padStart(5)}  (${f1(c.lo)}–${f1(c.hi)})`.padEnd(50)
+      + `${f1(c.bits).padStart(5)}  ${((c.misled >= 0 ? '+' : '') + f1(c.misled)).padStart(6)}  ${f1(c.par).padStart(4)}  ${f1(c.firstCuts).padStart(8)}  ${f1(c.pieces).padStart(6)}  ${f1(c.turns).padStart(5)}  ${f1(c.oddTurns).padStart(3)}  ${f1(c.corners).padStart(7)}  ${c.rises.toFixed(2).padStart(5)}`);
+  }
+  console.log(`\nBy median score: ${chapters.slice().sort((a, b) => a.score - b.score).map((c) => c.title).join(' < ')}`);
+}
