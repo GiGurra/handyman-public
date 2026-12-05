@@ -1,4 +1,4 @@
-.PHONY: test build run mirror
+.PHONY: test build run mirror difficulty
 
 # go vet + every Go test + the client's node tests (web/js_test.go).
 test:
@@ -15,3 +15,7 @@ run:
 # Commits there; PUSH=1 make mirror also pushes it.
 mirror:
 	tools/mirror.sh
+
+# How hard each floor and chapter is (tools/difficulty.mjs explains the measures). ARGS=--levels lists every floor.
+difficulty:
+	node tools/difficulty.mjs $(ARGS)
