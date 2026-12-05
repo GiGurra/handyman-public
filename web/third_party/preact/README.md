@@ -1,6 +1,6 @@
 # Vendored Preact runtime
 
-Browser-native ES modules committed so dungeonslop stays a single Go binary with
+Browser-native ES modules committed so Handyman stays a single Go binary with
 no JS build step. Code imports `preact`, `preact/hooks` and `htm` through the
 import map in `web/index.html`.
 

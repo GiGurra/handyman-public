@@ -12,8 +12,8 @@ import (
 	"time"
 )
 
-// The game as an installable web app (like the tclaude dashboard): index.html links
-// /manifest.webmanifest, the manifest names the icons. No service worker (yet).
+// The game as an installable web app: index.html links /manifest.webmanifest, the
+// manifest names the icons, and the service worker (web/sw.js) keeps it playable offline.
 //
 // The icons are drawn here in code at startup (no image files). Their URLs carry
 // each icon's content hash (/pwa/v-<hash>/<file>) and are cached for good; the

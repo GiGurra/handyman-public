@@ -578,7 +578,7 @@ window.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && !e.repeat) { e.preventDefault(); back(); }
 });
 
-// Android's back button (and the browser's), the way tclaude does it: every level you go
+// Android's back button (and the browser's): every level you go
 // into gets a history entry, pushed as you tap (browsers skip entries made without a tap), and
 // back walks them, like Escape. From the menu, back leaves.
 const depthOf = () => (S.screen === 'menu' ? 0 : (S.screen === 'settings' && S.settingsFrom === 'play') || (S.screen === 'maker' && S.maker?.made) ? 2 : 1);
