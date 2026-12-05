@@ -404,6 +404,14 @@ try {
   if (r) { sessionStorage.removeItem('handyman.justImported'); setTimeout(() => toast(importedText(r)), 600); }
 } catch { /* */ }
 
+/** Settings, from the menu or from a floor (back returns to the floor as it was, its clock stopped). */
+function openSettings() {
+  S.settingsFrom = S.screen === 'play' ? 'play' : 'menu';
+  if (S.settingsFrom === 'play') { mobile.reset(); desktop.reset(); saveInProgress(S.level); }
+  S.screen = 'settings';
+  ui();
+}
+
 function settingsModel() {
   return {
     exportCode: () => exportCode(),
@@ -457,7 +465,7 @@ function App() {
     const run = shiftStore().run, shiftNext = run && run.upTo < SHIFT_DEPTHS.length ? shiftKey(run.seed, run.upTo) : null;
     const saved = loadSaved()?.file ?? shiftNext;
     const playFile = saved && (openOrder.includes(saved) || isGenerated(saved) || isShared(saved)) ? saved : firstOpen;
-    return html`<${Menu} onSettings=${click(() => { S.screen = 'settings'; ui(); })} started=${P.count(S.order) > 0 || !!saved} playNote=${playFile ? levelTitle(playFile) : null} stars=${P.total(S.order)} maxStars=${3 * S.order.length} muted=${muted} onMute=${onMute} musicOn=${musicOn} onMusic=${onMusic}
+    return html`<${Menu} onSettings=${click(() => openSettings())} started=${P.count(S.order) > 0 || !!saved} playNote=${playFile ? levelTitle(playFile) : null} stars=${P.total(S.order)} maxStars=${3 * S.order.length} muted=${muted} onMute=${onMute} musicOn=${musicOn} onMusic=${onMusic}
       onPlay=${click(() => playFile && startLevel(playFile))} onLevels=${click(() => { S.screen = 'levels'; ui(); })}
       onRandom=${click(() => { S.screen = 'random'; ui(); })} onMaker=${click(() => openMaker())}
       daily=${{ number: dailyNumber(dayOf()), done: !!S.daily.get(dayOf()), streak: S.daily.streak(dayOf()) }}
@@ -483,7 +491,7 @@ function App() {
       onPick=${(k) => { unlock(); audio.click(); if (k.shift) startShift(); else startLevel(newRandomKey(k.depth, k.kind)); }}/>`;
   }
   if (S.screen === 'settings') {
-    return html`<${Settings} s=${settingsModel()} onBack=${click(() => { S.screen = 'menu'; ui(); })}/>`;
+    return html`<${Settings} s=${settingsModel()} onBack=${click(() => { S.screen = S.settingsFrom; ui(); })}/>`;
   }
   if (S.screen === 'levels') {
     return html`<${LevelSelect} groups=${groupsWithMine()} previews=${S.previews} progress=${S.progress}
@@ -494,7 +502,7 @@ function App() {
   return html`
     <${Hud} title=${levelTitle(S.file)} slices=${L.numSlices} par=${isTutorial(S.file) ? null : par(L)} canUndo=${L.canUndo && !L.completed} canRedo=${L.canRedo && !L.completed}
       canUndoSlice=${L.canUndoSlice && !L.completed} undoHint=${S.hintAsked && coach.hint?.type === 'undo'} hint=${hint()} muted=${muted} onMute=${onMute} musicOn=${musicOn} onMusic=${onMusic}
-      onHome=${click(() => { saveInProgress(S.level); S.screen = 'levels'; ui(); })}
+      onHome=${click(() => { saveInProgress(S.level); S.screen = 'levels'; ui(); })} onSettings=${click(() => openSettings())}
       onUndo=${click(() => { mobile.reset(); desktop.reset(); L.undo(); })}
       onRedo=${click(() => { mobile.reset(); desktop.reset(); L.redo(); })}
       onUndoSlice=${click(() => { mobile.reset(); desktop.reset(); L.undoSlice(); })}
@@ -573,7 +581,8 @@ window.addEventListener('keydown', (e) => {
 // Android's back button (and the browser's), the way tclaude does it: every level you go
 // into gets a history entry, pushed as you tap (browsers skip entries made without a tap), and
 // back walks them, like Escape. From the menu, back leaves.
-const depthOf = () => (S.screen === 'menu' ? 0 : S.screen === 'play' || (S.screen === 'maker' && S.maker?.made) ? 2 : 1);
+const depthOf = () => (S.screen === 'menu' ? 0 : S.screen === 'settings' && S.settingsFrom === 'play' ? 3
+  : S.screen === 'play' || (S.screen === 'maker' && S.maker?.made) ? 2 : 1);
 let histDepth = history.state?.handyman ?? 0, ignorePop = false; // (a reload keeps the entries)
 function syncHistory() {
   const want = depthOf();
@@ -602,7 +611,8 @@ function back() {
     case 'maker':
       if (S.maker?.made) { S.maker.made = null; S.maker.note = null; audio.click(); ui(); return; }
       return to('menu');
-    case 'levels': case 'settings': case 'random': return to('menu');
+    case 'settings': return to(S.settingsFrom ?? 'menu');
+    case 'levels': case 'random': return to('menu');
     default: return undefined;
   }
 }

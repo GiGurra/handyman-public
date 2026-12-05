@@ -184,6 +184,7 @@ button.icon.big-icon svg { width: 32px; height: 32px; }
 @media (max-width: 420px) {
   .hud-title { font-size: 0.95rem; line-height: 1.1; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
   .hud-top { gap: 0.4rem; }
+  .hud-top button.icon { width: 44px; height: 44px; }
 }
 .slices { background: var(--panel); padding: 0.45rem 0.8rem; border-radius: 999px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .hint {

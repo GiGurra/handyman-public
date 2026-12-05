@@ -342,7 +342,7 @@ export function LevelSelect({ groups, previews, progress, onPick, onBack, onRemo
   </div>`;
 }
 
-export function Hud({ title, slices, par, canUndo, canRedo, canUndoSlice, undoHint, hint, onHome, onUndo, onRedo, onUndoSlice, onReset, onHint, muted, onMute, musicOn, onMusic }) {
+export function Hud({ title, slices, par, canUndo, canRedo, canUndoSlice, undoHint, hint, onHome, onUndo, onRedo, onUndoSlice, onReset, onHint, muted, onMute, musicOn, onMusic, onSettings }) {
   return html`<div class="hud">
     <div class="hud-top">
       <button class="icon" aria-label="menu" title="Levels" onClick=${onHome}>${Icon.home}</button>
@@ -350,6 +350,7 @@ export function Hud({ title, slices, par, canUndo, canRedo, canUndoSlice, undoHi
       <div class=${par != null && slices > par ? 'slices over' : 'slices'} title=${par != null && slices > par ? 'over par: undo a cut to keep three stars' : 'cuts (par)'}>✂ ${slices}${par != null ? html`<span class="par"> / ${par}</span>` : null}</div>
       <${MusicButton} musicOn=${musicOn} onMusic=${onMusic}/>
       <button class="icon" aria-label="sound" onClick=${onMute}>${muted ? Icon.mute : Icon.sound}</button>
+      <button class="icon" aria-label="settings" onClick=${onSettings}>${Icon.gear}</button>
     </div>
     ${hint ? html`<div class="hint" key=${hint}>${hint}</div>` : null}
     <div class="hud-bottom">
