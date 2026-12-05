@@ -1,0 +1,166 @@
+{
+ "shapes": [
+  {
+   "untransformedTriggerPoints": [
+    {
+     "x": 0,
+     "y": 0
+    },
+    {
+     "x": 0,
+     "y": 2
+    },
+    {
+     "x": 0,
+     "y": 4
+    },
+    {
+     "x": 2,
+     "y": 4
+    },
+    {
+     "x": 2,
+     "y": 2
+    },
+    {
+     "x": 2,
+     "y": 0
+    }
+   ],
+   "untransformedVertices": [
+    {
+     "x": 0,
+     "y": 0
+    },
+    {
+     "x": 0,
+     "y": 4
+    },
+    {
+     "x": 2,
+     "y": 4
+    },
+    {
+     "x": 2,
+     "y": 0
+    }
+   ],
+   "clockwise": true,
+   "untransformedTpArea": 8,
+   "untransformedVertArea": 8,
+   "transform": [
+    1,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    1,
+    1,
+    0,
+    1
+   ],
+   "id": "7b9a4ecb-5b7c-4d7f-88bf-01bacb987fcb",
+   "material": {
+    "path": "materials/pl_shape_wood.png",
+    "width": 12,
+    "pixelOffset": {
+     "x": 4,
+     "y": 4
+    }
+   }
+  }
+ ],
+ "puzzle": [
+  {
+   "untransformedTriggerPoints": [
+    {
+     "x": 0,
+     "y": 0
+    },
+    {
+     "x": 0,
+     "y": 2
+    },
+    {
+     "x": 2,
+     "y": 2
+    },
+    {
+     "x": 4,
+     "y": 2
+    },
+    {
+     "x": 4,
+     "y": 0
+    },
+    {
+     "x": 2,
+     "y": 0
+    }
+   ],
+   "untransformedVertices": [
+    {
+     "x": 0,
+     "y": 0
+    },
+    {
+     "x": 0,
+     "y": 2
+    },
+    {
+     "x": 4,
+     "y": 2
+    },
+    {
+     "x": 4,
+     "y": 0
+    }
+   ],
+   "clockwise": true,
+   "untransformedTpArea": 8,
+   "untransformedVertArea": 8,
+   "transform": [
+    1,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    5,
+    2,
+    0,
+    1
+   ],
+   "id": "f6431a24-c7a0-44b2-aefd-31712e132d3e",
+   "material": {
+    "path": "materials/dirtground.jpg",
+    "width": 12,
+    "pixelOffset": {
+     "x": 4,
+     "y": 4
+    }
+   }
+  }
+ ],
+ "floorMaterial": {
+  "path": "materials/brightCartoonWood1.jpg",
+  "width": 12,
+  "pixelOffset": {
+   "x": 0,
+   "y": 0
+  }
+ }
+}

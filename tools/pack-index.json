@@ -1,0 +1,79 @@
+[
+ {
+  "id": "workshop",
+  "title": "Workshop",
+  "levels": [
+   "workshop/01.level.json",
+   "workshop/02.level.json",
+   "workshop/03.level.json",
+   "workshop/04.level.json",
+   "workshop/05.level.json",
+   "workshop/06.level.json",
+   "workshop/07.level.json",
+   "workshop/08.level.json",
+   "workshop/09.level.json",
+   "workshop/10.level.json",
+   "workshop/11.level.json",
+   "workshop/12.level.json"
+  ]
+ },
+ {
+  "id": "pairs",
+  "title": "Two planks",
+  "levels": [
+   "pairs/01.level.json",
+   "pairs/02.level.json",
+   "pairs/03.level.json",
+   "pairs/04.level.json",
+   "pairs/05.level.json",
+   "pairs/06.level.json",
+   "pairs/07.level.json",
+   "pairs/08.level.json",
+   "pairs/09.level.json",
+   "pairs/10.level.json"
+  ]
+ },
+ {
+  "id": "master",
+  "title": "Master",
+  "levels": [
+   "master/01.level.json",
+   "master/02.level.json",
+   "master/03.level.json",
+   "master/04.level.json",
+   "master/05.level.json",
+   "master/06.level.json",
+   "master/07.level.json",
+   "master/08.level.json",
+   "master/09.level.json",
+   "master/10.level.json"
+  ]
+ },
+ {
+  "id": "odd",
+  "title": "Odd planks",
+  "levels": [
+   "odd/01.level.json",
+   "odd/02.level.json",
+   "odd/03.level.json",
+   "odd/04.level.json",
+   "odd/05.level.json",
+   "odd/06.level.json",
+   "odd/07.level.json",
+   "odd/08.level.json"
+  ]
+ },
+ {
+  "id": "expert",
+  "title": "Challenges",
+  "levels": [
+   "expert/01.level.json",
+   "expert/02.level.json",
+   "expert/03.level.json",
+   "expert/04.level.json",
+   "expert/05.level.json",
+   "expert/06.level.json",
+   "expert/07.level.json"
+  ]
+ }
+]

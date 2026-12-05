@@ -1,0 +1,42 @@
+# Handyman
+
+A puzzle game for the browser: there's a hole in the floor and a plank beside it. Saw the plank
+into pieces, then move, turn and snap them into place to fix the floor, in as few cuts as you can.
+
+- 100 hand-made floors in chapters, with stars for matching par
+- a daily floor (the same for everyone, worked out on your device from the date), random floors,
+  "Shift" runs of 8 generated floors, and a floor maker whose floors share as links
+- installable as an app (PWA) and playable offline
+- no accounts and no server-side data: your progress stays in your browser
+  (Settings → Move your progress copies it to another device or site)
+
+Made by Johan Kjölhede and Gabriel Klappenbach, who first designed and built it together, with
+Claude Opus 5.5 rebuilding it for the web.
+
+## Running it
+
+Needs Go (see `go.mod`) and, for the tests, Node.
+
+```sh
+make run     # http://127.0.0.1:8080, serving web/ from disk (live edits)
+make test    # go vet, Go tests and the client's node tests
+make build   # one self-contained binary: ./handyman --addr :8080
+```
+
+The game is one Go binary serving an embedded client: plain ES modules, Preact + htm, WebGL2 for
+the floor, Web Audio for the sound. Graphics and sound effects are generated in code.
+
+## Music
+
+The hosted game's music is licensed for that game only and isn't part of this source, so a build
+from here has no music (its controls are hidden). Put MP3s you have the rights to in `web/music/`
+to get a playlist; see `web/music/README.md`.
+
+## Licence
+
+The code is MIT licensed (see `LICENSE`). The hosted game's music is not part of it.
+
+## About this repository
+
+This is a public snapshot of the game's source, published from a private repository; each
+commit here is one snapshot.

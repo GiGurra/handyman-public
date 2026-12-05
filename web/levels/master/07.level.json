@@ -1,0 +1,446 @@
+{
+ "shapes": [
+  {
+   "untransformedTriggerPoints": [
+    {
+     "x": 0,
+     "y": 0
+    },
+    {
+     "x": 0,
+     "y": 1.5
+    },
+    {
+     "x": 0,
+     "y": 3
+    },
+    {
+     "x": 2.5,
+     "y": 3
+    },
+    {
+     "x": 5,
+     "y": 3
+    },
+    {
+     "x": 5,
+     "y": 1.5
+    },
+    {
+     "x": 5,
+     "y": 0
+    },
+    {
+     "x": 2.5,
+     "y": 0
+    }
+   ],
+   "untransformedVertices": [
+    {
+     "x": 0,
+     "y": 0
+    },
+    {
+     "x": 0,
+     "y": 3
+    },
+    {
+     "x": 5,
+     "y": 3
+    },
+    {
+     "x": 5,
+     "y": 0
+    }
+   ],
+   "clockwise": true,
+   "untransformedTpArea": 15,
+   "untransformedVertArea": 15,
+   "transform": [
+    1,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    1,
+    1,
+    0,
+    1
+   ],
+   "id": "9cccddc2-e272-42b3-9535-6c159e87f823",
+   "material": {
+    "path": "materials/pl_shape_wood.png",
+    "width": 12,
+    "pixelOffset": {
+     "x": 4,
+     "y": 4
+    }
+   }
+  }
+ ],
+ "puzzle": [
+  {
+   "untransformedTriggerPoints": [
+    {
+     "x": 0,
+     "y": 1.5
+    },
+    {
+     "x": 0,
+     "y": 3
+    },
+    {
+     "x": 2.5,
+     "y": 3
+    },
+    {
+     "x": 5,
+     "y": 3
+    },
+    {
+     "x": 2.5,
+     "y": 2.25
+    }
+   ],
+   "untransformedVertices": [
+    {
+     "x": 0,
+     "y": 1.5
+    },
+    {
+     "x": 0,
+     "y": 3
+    },
+    {
+     "x": 5,
+     "y": 3
+    }
+   ],
+   "clockwise": true,
+   "untransformedTpArea": 3.75,
+   "untransformedVertArea": 3.75,
+   "transform": [
+    1,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    9.580081891159965,
+    -0.4409616564649106,
+    0,
+    1
+   ],
+   "id": "9898998f-2e4e-4658-9766-44f15256082f",
+   "material": {
+    "path": "materials/dirtground.jpg",
+    "width": 12,
+    "pixelOffset": {
+     "x": 4,
+     "y": 4
+    }
+   }
+  },
+  {
+   "untransformedTriggerPoints": [
+    {
+     "x": 2.5,
+     "y": 2.25
+    },
+    {
+     "x": 3.75,
+     "y": 2.625
+    },
+    {
+     "x": 5,
+     "y": 3
+    },
+    {
+     "x": 3.75,
+     "y": 1.5
+    }
+   ],
+   "untransformedVertices": [
+    {
+     "x": 2.5,
+     "y": 2.25
+    },
+    {
+     "x": 5,
+     "y": 3
+    },
+    {
+     "x": 3.75,
+     "y": 1.5
+    }
+   ],
+   "clockwise": true,
+   "untransformedTpArea": 1.40625,
+   "untransformedVertArea": 1.40625,
+   "transform": [
+    0.6401843996644802,
+    -0.7682212795973755,
+    0,
+    0,
+    0.7682212795973755,
+    0.6401843996644802,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    6.027058473022102,
+    4.479591542528527,
+    0,
+    1
+   ],
+   "id": "1845f660-3dc2-4526-8525-f1d71f6194cb",
+   "material": {
+    "path": "materials/dirtground.jpg",
+    "width": 12,
+    "pixelOffset": {
+     "x": 4,
+     "y": 4
+    }
+   }
+  },
+  {
+   "untransformedTriggerPoints": [
+    {
+     "x": 0,
+     "y": 0
+    },
+    {
+     "x": 1.875,
+     "y": 0.75
+    },
+    {
+     "x": 3.75,
+     "y": 1.5
+    },
+    {
+     "x": 2.5,
+     "y": 0
+    },
+    {
+     "x": 1.25,
+     "y": 0
+    }
+   ],
+   "untransformedVertices": [
+    {
+     "x": 0,
+     "y": 0
+    },
+    {
+     "x": 3.75,
+     "y": 1.5
+    },
+    {
+     "x": 2.5,
+     "y": 0
+    }
+   ],
+   "clockwise": true,
+   "untransformedTpArea": 1.875,
+   "untransformedVertArea": 1.875,
+   "transform": [
+    0.6606912706309758,
+    0.7506577415254083,
+    0,
+    0,
+    -0.7506577415254083,
+    0.6606912706309758,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    7.928353714582526,
+    0.6823939897215681,
+    0,
+    1
+   ],
+   "id": "e540804d-40da-48e2-869f-81ade40d01fe",
+   "material": {
+    "path": "materials/dirtground.jpg",
+    "width": 12,
+    "pixelOffset": {
+     "x": 4,
+     "y": 4
+    }
+   }
+  },
+  {
+   "untransformedTriggerPoints": [
+    {
+     "x": 0,
+     "y": 0
+    },
+    {
+     "x": 0,
+     "y": 1.5
+    },
+    {
+     "x": 1.25,
+     "y": 1.875
+    },
+    {
+     "x": 2.5,
+     "y": 2.25
+    },
+    {
+     "x": 3.75,
+     "y": 1.5
+    },
+    {
+     "x": 1.875,
+     "y": 0.75
+    }
+   ],
+   "untransformedVertices": [
+    {
+     "x": 0,
+     "y": 0
+    },
+    {
+     "x": 0,
+     "y": 1.5
+    },
+    {
+     "x": 2.5,
+     "y": 2.25
+    },
+    {
+     "x": 3.75,
+     "y": 1.5
+    }
+   ],
+   "clockwise": true,
+   "untransformedTpArea": 4.21875,
+   "untransformedVertArea": 4.21875,
+   "transform": [
+    -0.6401843996644799,
+    0.7682212795973757,
+    0,
+    0,
+    -0.7682212795973757,
+    -0.6401843996644799,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    12.68497622953269,
+    3.5193149430318087,
+    0,
+    1
+   ],
+   "id": "87100afd-e22f-4c29-998c-f288a93b08bb",
+   "material": {
+    "path": "materials/dirtground.jpg",
+    "width": 12,
+    "pixelOffset": {
+     "x": 4,
+     "y": 4
+    }
+   }
+  },
+  {
+   "untransformedTriggerPoints": [
+    {
+     "x": 5,
+     "y": 3
+    },
+    {
+     "x": 5,
+     "y": 1.5
+    },
+    {
+     "x": 5,
+     "y": 0
+    },
+    {
+     "x": 3.75,
+     "y": 0
+    },
+    {
+     "x": 2.5,
+     "y": 0
+    },
+    {
+     "x": 3.75,
+     "y": 1.5
+    }
+   ],
+   "untransformedVertices": [
+    {
+     "x": 5,
+     "y": 3
+    },
+    {
+     "x": 5,
+     "y": 0
+    },
+    {
+     "x": 2.5,
+     "y": 0
+    }
+   ],
+   "clockwise": true,
+   "untransformedTpArea": 3.75,
+   "untransformedVertArea": 3.75,
+   "transform": [
+    0.9996354951867791,
+    -0.02699771773100596,
+    0,
+    0,
+    0.02699771773100596,
+    0.9996354951867791,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    4.5009112620330525,
+    -0.30487955337021844,
+    0,
+    1
+   ],
+   "id": "7315f174-da2b-438e-bd21-cd830f39d0fa",
+   "material": {
+    "path": "materials/dirtground.jpg",
+    "width": 12,
+    "pixelOffset": {
+     "x": 4,
+     "y": 4
+    }
+   }
+  }
+ ],
+ "floorMaterial": {
+  "path": "materials/brightCartoonWood1.jpg",
+  "width": 12,
+  "pixelOffset": {
+   "x": 0,
+   "y": 0
+  }
+ }
+}

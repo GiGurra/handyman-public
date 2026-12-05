@@ -1,0 +1,378 @@
+{
+ "shapes": [
+  {
+   "untransformedTriggerPoints": [
+    {
+     "x": 0,
+     "y": 0
+    },
+    {
+     "x": 0.5,
+     "y": 1.5
+    },
+    {
+     "x": 1,
+     "y": 3
+    },
+    {
+     "x": 2.5,
+     "y": 3
+    },
+    {
+     "x": 4,
+     "y": 3
+    },
+    {
+     "x": 4.5,
+     "y": 1.5
+    },
+    {
+     "x": 5,
+     "y": 0
+    },
+    {
+     "x": 2.5,
+     "y": 0
+    }
+   ],
+   "untransformedVertices": [
+    {
+     "x": 0,
+     "y": 0
+    },
+    {
+     "x": 1,
+     "y": 3
+    },
+    {
+     "x": 4,
+     "y": 3
+    },
+    {
+     "x": 5,
+     "y": 0
+    }
+   ],
+   "clockwise": true,
+   "untransformedTpArea": 12,
+   "untransformedVertArea": 12,
+   "transform": [
+    1,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    1,
+    1,
+    0,
+    1
+   ],
+   "id": "10d6ba0f-10bf-4aba-97e7-9be9c82a3d19",
+   "material": {
+    "path": "materials/pl_shape_wood.png",
+    "width": 12,
+    "pixelOffset": {
+     "x": 4,
+     "y": 4
+    }
+   }
+  }
+ ],
+ "puzzle": [
+  {
+   "untransformedTriggerPoints": [
+    {
+     "x": 2.5,
+     "y": 3
+    },
+    {
+     "x": 4,
+     "y": 3
+    },
+    {
+     "x": 4.5,
+     "y": 1.5
+    },
+    {
+     "x": 5,
+     "y": 0
+    },
+    {
+     "x": 3.75,
+     "y": 1.5
+    }
+   ],
+   "untransformedVertices": [
+    {
+     "x": 2.5,
+     "y": 3
+    },
+    {
+     "x": 4,
+     "y": 3
+    },
+    {
+     "x": 5,
+     "y": 0
+    }
+   ],
+   "clockwise": true,
+   "untransformedTpArea": 2.25,
+   "untransformedVertArea": 2.25,
+   "transform": [
+    1,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    4.5,
+    -1.133685933619109,
+    0,
+    1
+   ],
+   "id": "fd65abb2-8d02-42d3-8e79-c4a009946d98",
+   "material": {
+    "path": "materials/dirtground.jpg",
+    "width": 12,
+    "pixelOffset": {
+     "x": 4,
+     "y": 4
+    }
+   }
+  },
+  {
+   "untransformedTriggerPoints": [
+    {
+     "x": 0,
+     "y": 0
+    },
+    {
+     "x": 0.5,
+     "y": 1.5
+    },
+    {
+     "x": 1.875,
+     "y": 0.75
+    },
+    {
+     "x": 0.9375,
+     "y": 0.375
+    }
+   ],
+   "untransformedVertices": [
+    {
+     "x": 0,
+     "y": 0
+    },
+    {
+     "x": 0.5,
+     "y": 1.5
+    },
+    {
+     "x": 1.875,
+     "y": 0.75
+    }
+   ],
+   "clockwise": true,
+   "untransformedTpArea": 1.21875,
+   "untransformedVertArea": 1.21875,
+   "transform": [
+    0.7999999999999997,
+    0.6000000000000003,
+    0,
+    0,
+    -0.6000000000000003,
+    0.7999999999999997,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    9,
+    0.36631406638089103,
+    0,
+    1
+   ],
+   "id": "6c979670-4078-4d7d-b5fc-6a6e9fc1c580",
+   "material": {
+    "path": "materials/dirtground.jpg",
+    "width": 12,
+    "pixelOffset": {
+     "x": 4,
+     "y": 4
+    }
+   }
+  },
+  {
+   "untransformedTriggerPoints": [
+    {
+     "x": 0.5,
+     "y": 1.5
+    },
+    {
+     "x": 1,
+     "y": 3
+    },
+    {
+     "x": 2.5,
+     "y": 3
+    },
+    {
+     "x": 3.75,
+     "y": 1.5
+    },
+    {
+     "x": 2.8125,
+     "y": 1.125
+    },
+    {
+     "x": 1.875,
+     "y": 0.75
+    }
+   ],
+   "untransformedVertices": [
+    {
+     "x": 0.5,
+     "y": 1.5
+    },
+    {
+     "x": 1,
+     "y": 3
+    },
+    {
+     "x": 2.5,
+     "y": 3
+    },
+    {
+     "x": 3.75,
+     "y": 1.5
+    },
+    {
+     "x": 1.875,
+     "y": 0.75
+    }
+   ],
+   "clockwise": true,
+   "untransformedTpArea": 4.78125,
+   "untransformedVertArea": 4.78125,
+   "transform": [
+    -0.9896277367398514,
+    -0.14365563920417276,
+    0,
+    0,
+    0.14365563920417276,
+    -0.9896277367398514,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    10.543102424237109,
+    5.194336374610877,
+    0,
+    1
+   ],
+   "id": "4a83a73f-2a37-4cda-8fc9-54a9982314a6",
+   "material": {
+    "path": "materials/dirtground.jpg",
+    "width": 12,
+    "pixelOffset": {
+     "x": 4,
+     "y": 4
+    }
+   }
+  },
+  {
+   "untransformedTriggerPoints": [
+    {
+     "x": 0,
+     "y": 0
+    },
+    {
+     "x": 1.875,
+     "y": 0.75
+    },
+    {
+     "x": 3.75,
+     "y": 1.5
+    },
+    {
+     "x": 5,
+     "y": 0
+    },
+    {
+     "x": 2.5,
+     "y": 0
+    }
+   ],
+   "untransformedVertices": [
+    {
+     "x": 0,
+     "y": 0
+    },
+    {
+     "x": 3.75,
+     "y": 1.5
+    },
+    {
+     "x": 5,
+     "y": 0
+    }
+   ],
+   "clockwise": true,
+   "untransformedTpArea": 3.75,
+   "untransformedVertArea": 3.75,
+   "transform": [
+    -0.7413620252826513,
+    0.6711053177175736,
+    0,
+    0,
+    -0.6711053177175736,
+    -0.7413620252826513,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    12.58205771863932,
+    2.7781593450312396,
+    0,
+    1
+   ],
+   "id": "220ea9db-8d40-47b9-9252-3d43359300ee",
+   "material": {
+    "path": "materials/dirtground.jpg",
+    "width": 12,
+    "pixelOffset": {
+     "x": 4,
+     "y": 4
+    }
+   }
+  }
+ ],
+ "floorMaterial": {
+  "path": "materials/brightCartoonWood1.jpg",
+  "width": 12,
+  "pixelOffset": {
+   "x": 0,
+   "y": 0
+  }
+ }
+}
