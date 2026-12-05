@@ -2,8 +2,10 @@
 // never pin players to an old build:
 //   - the page (navigations): straight to the network (redirects pass through); the
 //     cached copy only when offline;
-//   - /b/<build>/... files: immutable per build, so cache first, and cached only when the
-//     server marks them immutable (i.e. they are the current build's);
+//   - /b/<build>/... files: immutable per build, so cache first. Cached unless the
+//     response says no-store: the Go server says that when it answers an older build's
+//     path with the current files; a static host (GitHub Pages) has only the current
+//     build's files and sends a plain max-age, so the path alone decides.
 //   - everything else (/version, manifest, icons): network first, cache as fallback.
 // "Down" also means a proxy in front answering with an error page (502, 503...) or not
 // answering at all: then the saved copy is used too (see serverDown).
@@ -19,7 +21,7 @@ self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
 const buildOf = (url) => /^\/b\/([^/]+)\//.exec(new URL(url).pathname)?.[1] ?? null;
 
 async function cacheIfImmutable(build, req, res) {
-  if (!res.ok || res.status !== 200 || !/immutable/.test(res.headers.get('Cache-Control') || '')) return;
+  if (!res.ok || res.status !== 200 || res.redirected || /no-store/.test(res.headers.get('Cache-Control') || '')) return;
   const c = await caches.open(PREFIX + build);
   await c.put(req, res);
 }

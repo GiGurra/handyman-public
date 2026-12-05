@@ -22,6 +22,8 @@ var version = "dev"
 type Params struct {
 	Addr string `descr:"listen address" default:":8080" env:"HANDYMAN_ADDR"`
 	Dev  string `descr:"serve the client from this directory instead of the embedded copy (live edits)" optional:"true" env:"HANDYMAN_DEV"`
+	// Export writes the site as static files instead of serving it (for GitHub Pages).
+	Export string `descr:"write the whole site as static files into this directory, then exit (no server)" optional:"true"`
 }
 
 func parseParams(args []string) (p Params, ran bool, err error) {
@@ -43,6 +45,14 @@ func main() {
 	}
 	if !ran {
 		return // --help
+	}
+	if p.Export != "" {
+		if err := app.Export(app.Options{Version: version, Client: web.FS}, p.Export); err != nil {
+			fmt.Fprintf(os.Stderr, "handyman: %v\n", err)
+			os.Exit(1)
+		}
+		slog.Info("handyman exported", "dir", p.Export, "version", version)
+		return
 	}
 	h := app.New(app.Options{Version: version, Dev: p.Dev, Client: web.FS})
 	slog.Info("handyman listening", "addr", p.Addr, "version", version, "dev", p.Dev)
