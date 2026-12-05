@@ -3,7 +3,7 @@
 //
 // Run: node tools/difficulty.mjs [--levels] [--json] [chapter ...]
 //
-// Two kinds of difficulty:
+// Kinds of difficulty:
 //
 //  Sawing: which cuts? The main measure. Picture a player who cuts at random: among all
 //    the clean cuts open at each moment (any piece, any dot to any dot), they pick one,
@@ -13,6 +13,14 @@
 //    longer make up the hole's pieces dropped). The right pieces are the level's own
 //    solution; another set that also fills the hole would make a floor easier than
 //    measured (rare; never harder).
+//
+//  Eye-led: the same, for a player drawn to what looks right: a cut that makes a big piece
+//    plainly belonging at the hole's edge (laid into a corner of the hole, flush, half its
+//    outline along the edge) is taken 80% of the time when there is one. `led` is that
+//    player's bits; `misled` = led - bits. Below 0: the obvious pieces lead the way.
+//    Above 0: they are lures (they fit the edge but are not the solution's, or the
+//    solution saws them further). `fits`/`lures`: first cuts that make such a piece, and
+//    how many of those cannot lead to a par solution.
 //
 //  Fitting: where do they go? pieces to place, how many must be turned (and by odd
 //    angles, not a multiple of 90), and the hole's corners.
@@ -25,9 +33,11 @@ import { readFileSync } from 'node:fs';
 import { levelFromJSON } from '../web/game/model/loader.js';
 import { congruence, nextHint } from '../web/game/model/hints.js';
 
-const WEIGHTS = { bits: 1, par: 1.5, turns: 0.6, oddTurns: 0.8, pieces: 0.3, holeCorners: 0.15 };
+const WEIGHTS = { bits: 1, misled: 0.5, par: 1.5, turns: 0.6, oddTurns: 0.8, pieces: 0.3, holeCorners: 0.15 };
 const AREA_EPS = 1e-3;
-const NODE_LIMIT = 400_000;
+const NODE_LIMIT = 800_000;
+const LURED_BITS = 25; // the eye-led sawyer never gets there: counted as this hard
+const FOLLOWS = 0.8; // how often the eye-led sawyer takes the obvious cut
 
 const args = process.argv.slice(2);
 const showLevels = args.includes('--levels'), asJSON = args.includes('--json');
@@ -127,8 +137,106 @@ function sawing(L, par) {
     memo.set(key, p);
     return p;
   };
-  const p = chance(L.originalShapes.slice(), par);
-  return { chance: p, bits: p > 0 ? -Math.log2(p) : Infinity, firstCuts, states: nodes, solutionSets: solutions };
+  const start = L.originalShapes.slice();
+  const p = chance(start, par);
+
+  // The eye-led sawyer: when a cut would make a piece that plainly belongs at the hole's edge
+  // (and does not saw up such a piece), they take one of those, FOLLOWS of the time; else,
+  // or otherwise, any cut. A floor whose obvious pieces are the right ones gets
+  // easier for this player; one whose obvious pieces are wrong (lures) gets harder.
+  const fitMemo = new Map();
+  const fitsHole = (s) => { const k = signature(s); if (!fitMemo.has(k)) fitMemo.set(k, fitsAtHoleCorner(L, s)); return fitMemo.get(k); };
+  const gmemo = new Map();
+  const led = (pieces, left) => {
+    const key = left + ':' + keyOf(pieces);
+    if (gmemo.has(key)) return gmemo.get(key);
+    if (++nodes > NODE_LIMIT) throw new Error('too big to search');
+    let g = 0;
+    if (left === 0) g = isSolution(pieces, solution) ? 1 : 0;
+    else if (partitions(pieces.map((s) => s.area), targets)) {
+      const all = [];
+      pieces.forEach((s, i) => { for (const [a, b] of cutsOf(s)) all.push([i, a, b]); });
+      const made = (m) => pieces[m[0]].slice(m[1], m[2]);
+      const go = (m) => { const next = pieces.slice(); next.splice(m[0], 1, ...made(m)); return led(next, left - 1); };
+      const mean = (ms) => ms.reduce((t, m) => t + go(m), 0) / ms.length;
+      const open = all.filter(([i]) => !fitsHole(pieces[i]));
+      const obvious = open.filter((m) => made(m).some(fitsHole));
+      if (all.length) g = obvious.length ? FOLLOWS * mean(obvious) + (1 - FOLLOWS) * mean(all) : mean(all);
+    }
+    gmemo.set(key, g);
+    return g;
+  };
+  const g = par > 0 ? led(start, par) : p;
+
+  // First cut: how many make a piece that fits the hole's edge at once, and how many of those
+  // are lures (no way on from there to the right pieces in par cuts).
+  let edgeFits = 0, lures = 0;
+  if (par > 0) {
+    start.forEach((s, i) => {
+      for (const [a, b] of cutsOf(s)) {
+        const made = s.slice(a, b);
+        if (!made.some(fitsHole)) continue;
+        edgeFits++;
+        const next = start.slice();
+        next.splice(i, 1, ...made);
+        if (chance(next, par - 1) === 0) lures++;
+      }
+    });
+  }
+  return {
+    chance: p, bits: p > 0 ? -Math.log2(p) : Infinity, ledBits: g > 0 ? -Math.log2(g) : LURED_BITS,
+    edgeFits, lures, firstCuts, states: nodes, solutionSets: solutions,
+  };
+}
+
+/** Outline corners, counter-clockwise, straight-through points dropped. */
+function corners(pts) {
+  let s = 0;
+  for (let i = 0; i < pts.length; i++) { const p = pts[i], q = pts[(i + 1) % pts.length]; s += p.x * q.y - q.x * p.y; }
+  const v = s >= 0 ? pts.slice() : pts.slice().reverse(), n = v.length, out = [];
+  for (let i = 0; i < n; i++) {
+    const a = v[(i + n - 1) % n], b = v[i], c = v[(i + 1) % n];
+    const din = Math.atan2(b.y - a.y, b.x - a.x), dout = Math.atan2(c.y - b.y, c.x - b.x);
+    const turn = (((dout - din) * 180 / Math.PI) % 360 + 540) % 360 - 180;
+    if (Math.abs(turn) > 0.5) out.push({ p: b, inner: 180 - turn, dir: dout * 180 / Math.PI });
+  }
+  return out;
+}
+
+/** Does the piece stand out as belonging at the hole's edge? Laid into one of the hole's
+ *  corners (same angle, both sides flush), wholly inside, with at least OBVIOUS.edge of its
+ *  outline along the hole's edge and at least OBVIOUS.area of the hole's area. What a
+ *  player sees at a glance (a small piece fits some corner almost anywhere: not that). */
+const OBVIOUS = { edge: 0.5, area: 0.2 };
+function fitsAtHoleCorner(L, piece) {
+  if (piece.area < OBVIOUS.area * L.puzzleMerged.area) return false;
+  const holePts = L.puzzleMerged.vertices, hole = corners(holePts), mine = corners(piece.vertices);
+  for (const h of hole) for (const c of mine) {
+    if (Math.abs(h.inner - c.inner) > 1) continue;
+    const laid = piece.rotate(h.dir - c.dir, c.p).translate({ x: h.p.x - c.p.x, y: h.p.y - c.p.y });
+    if (!L.insidePuzzle(laid)) continue;
+    if (alongEdge(laid.vertices, holePts) >= OBVIOUS.edge) return true;
+  }
+  return false;
+}
+
+/** The share of an outline's length that lies on another outline's sides. */
+function alongEdge(pts, other, eps = 1e-3) {
+  const onSide = (p, a, b) => {
+    const dx = b.x - a.x, dy = b.y - a.y, L2 = dx * dx + dy * dy;
+    const t = ((p.x - a.x) * dx + (p.y - a.y) * dy) / L2;
+    return t > -eps && t < 1 + eps && Math.abs((p.x - a.x) * dy - (p.y - a.y) * dx) / Math.sqrt(L2) < eps * 10;
+  };
+  let on = 0, all = 0;
+  for (let i = 0; i < pts.length; i++) {
+    const p = pts[i], q = pts[(i + 1) % pts.length], len = Math.hypot(q.x - p.x, q.y - p.y);
+    all += len;
+    for (let j = 0; j < other.length; j++) {
+      const a = other[j], b = other[(j + 1) % other.length];
+      if (onSide(p, a, b) && onSide(q, a, b)) { on += len; break; }
+    }
+  }
+  return all ? on / all : 0;
 }
 
 /** Pieces to place and how much they turn, from the hints' own solve. */
@@ -162,12 +270,12 @@ for (const g of index.groups) {
     const json = JSON.parse(readFileSync(new URL(file, root), 'utf8'));
     const par = json.puzzle.length - json.shapes.length;
     const r = { chapter: g.id, title: g.title, n: i + 1, file, par, planks: json.shapes.length };
-    try { Object.assign(r, sawing(levelFromJSON(file, json), par)); } catch (e) { r.bits = NaN; r.note = e.message; }
+    try { Object.assign(r, sawing(levelFromJSON(file, json), par)); r.misled = r.ledBits - r.bits; } catch (e) { r.bits = NaN; r.note = e.message; }
     Object.assign(r, fitting(levelFromJSON(file, json), json));
     r.score = Object.entries(WEIGHTS).reduce((s, [k, w]) => s + w * (Number.isFinite(r[k]) ? r[k] : 0), 0);
     results.push(r);
     if (showLevels && !asJSON) {
-      console.log(`${g.id.padEnd(11)}${String(r.n).padStart(3)}  score ${f1(r.score).padStart(5)}  bits ${f1(r.bits).padStart(5)}  par ${par}  first cuts ${String(r.firstCuts ?? '-').padStart(3)}  pieces ${r.pieces}  turns ${r.turns} (odd ${r.oddTurns})  corners ${r.holeCorners}${r.solutionSets > 1 ? `  (${r.solutionSets} ways)` : ''}${r.note ? '  ' + r.note : ''}`);
+      console.log(`${g.id.padEnd(11)}${String(r.n).padStart(3)}  score ${f1(r.score).padStart(5)}  bits ${f1(r.bits).padStart(5)}  led ${f1(r.ledBits).padStart(5)} (${r.misled >= 0 ? '+' : ''}${f1(r.misled)})  fits ${r.edgeFits ?? '-'} lures ${r.lures ?? '-'}  par ${par}  first cuts ${String(r.firstCuts ?? '-').padStart(3)}  pieces ${r.pieces}  turns ${r.turns} (odd ${r.oddTurns})  corners ${r.holeCorners}${r.solutionSets > 1 ? `  (${r.solutionSets} ways)` : ''}${r.note ? '  ' + r.note : ''}`);
     }
   }
 }
@@ -184,13 +292,13 @@ const chapters = index.groups.filter((g) => !only.length || only.includes(g.id))
   return {
     id: g.id, title: g.title, levels: rs.length, rises,
     score: median(col('score')), lo: Math.min(...col('score')), hi: Math.max(...col('score')),
-    bits: median(col('bits')), par: median(col('par')), firstCuts: median(col('firstCuts')),
+    bits: median(col('bits')), misled: median(col('misled')), par: median(col('par')), firstCuts: median(col('firstCuts')),
     turns: median(col('turns')), oddTurns: median(col('oddTurns')), pieces: median(col('pieces')), corners: median(col('holeCorners')),
   };
 });
-console.log(`\n${'chapter (now in this order)'.padEnd(28)}score  (range)        bits   par  1st cuts  pieces  turns  odd  corners  rises`);
+console.log(`\n${'chapter (now in this order)'.padEnd(28)}score  (range)        bits  misled   par  1st cuts  pieces  turns  odd  corners  rises`);
 for (const c of chapters) {
   console.log(`${(c.title + ' [' + c.levels + ']').padEnd(28)}${f1(c.score).padStart(5)}  (${f1(c.lo)}–${f1(c.hi)})`.padEnd(50)
-    + `${f1(c.bits).padStart(5)}  ${f1(c.par).padStart(4)}  ${f1(c.firstCuts).padStart(8)}  ${f1(c.pieces).padStart(6)}  ${f1(c.turns).padStart(5)}  ${f1(c.oddTurns).padStart(3)}  ${f1(c.corners).padStart(7)}  ${c.rises.toFixed(2).padStart(5)}`);
+    + `${f1(c.bits).padStart(5)}  ${((c.misled >= 0 ? '+' : '') + f1(c.misled)).padStart(6)}  ${f1(c.par).padStart(4)}  ${f1(c.firstCuts).padStart(8)}  ${f1(c.pieces).padStart(6)}  ${f1(c.turns).padStart(5)}  ${f1(c.oddTurns).padStart(3)}  ${f1(c.corners).padStart(7)}  ${c.rises.toFixed(2).padStart(5)}`);
 }
 console.log(`\nBy median score: ${chapters.slice().sort((a, b) => a.score - b.score).map((c) => c.title).join(' < ')}`);
