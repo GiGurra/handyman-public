@@ -14,7 +14,7 @@
 //  - right-drag a piece: rotate around its centre (or the corner it is snapped to);
 //    wheel over a piece: rotate in 15° steps
 //  - Ctrl+Z undo, Ctrl+Shift+Z / Ctrl+Y redo
-// Both (not in the legacy): the piece last touched shows a turn handle, a knob beside it;
+// Both (not in the legacy): the piece last touched (with a mouse: or pointed at) shows a turn handle, a knob beside it;
 // dragging the knob turns the piece around its centre with one finger.
 
 import { C } from '../model/constants.js';
@@ -386,6 +386,10 @@ export class DesktopInput extends BaseInput {
       ?? (under ? this.neighbourDot(p, R * 0.6, under.shape) : null);
     const hit = tp ? null : under;
     this.hovered = tp ? { tp: { shapeId: tp.shape.id, index: tp.index } } : hit ? { shapeId: hit.shape.id } : null;
+    // With a mouse the turn handle follows the piece last pointed at, not only the last one
+    // moved, so it shows up before anything is dragged. (A piece in the hole keeps it where it was.)
+    const s = under?.shape ?? tp?.shape;
+    if (s && !this.level.completed && !this.level.insidePuzzle(s)) this.selected = s.id;
   }
 
   /** CSS cursor for the canvas. */
