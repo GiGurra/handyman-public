@@ -18,6 +18,13 @@ into pieces, then move, turn and snap them into place to fix the floor, in as fe
 - no accounts and no server-side data: your progress stays in your browser
   (Settings → Move your progress copies it to another device or site)
 
+> [!NOTE]
+> **This repo is a code-only mirror.** The game is developed in a private repository; each commit
+> here is a snapshot of its source code, published automatically. Licensed material (the game's
+> music and its licence papers) lives only in the private repository and is not part of this
+> source or its MIT licence. The hosted game gets the music at deploy time (see [Music](#music)),
+> so a build from here plays without music.
+
 Made by Johan Kjölhede and Gabriel Klappenbach, who first designed and built it together, with
 Claude Opus 5.5 rebuilding it for the web.
 
@@ -49,4 +56,5 @@ The code is MIT licensed (see `LICENSE`). The hosted game's music is not part of
 ## About this repository
 
 This is a public snapshot of the game's source, published from a private repository; each
-commit here is one snapshot.
+commit here is one snapshot. Changes are made there, so pull requests here can't be merged
+as they are, but issues and suggestions are welcome.
