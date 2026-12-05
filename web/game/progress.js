@@ -46,11 +46,13 @@ export class Progress {
   total(files) { return files.reduce((s, f) => s + this.stars(f), 0); }
   count(files) { return files.filter((f) => this.done(f)).length; }
 
-  /** A chapter opens when the one before it is at least half solved (the tutorial: all). */
+  /** A chapter opens when the one before it is at least half solved (the tutorial: all).
+   *  It never closes again: one with a solved floor stays open, so reordering the chapters
+   *  (or moving floors between them) locks no one out of where they have been. */
   unlocked(groups, id) {
     if (this.unlockAll) return true;
     const i = groups.findIndex((g) => g.id === id);
-    if (i <= 0 || groups[i].always) return true;
+    if (i <= 0 || groups[i].always || this.count(groups[i].levels) > 0) return true;
     const prev = groups[i - 1];
     if (!this.unlocked(groups, prev.id)) return false;
     const need = prev.id === 'tutorials' ? prev.levels.length : Math.ceil(prev.levels.length / 2);
@@ -60,7 +62,7 @@ export class Progress {
   /** How many more levels of the previous chapter open this one. */
   missing(groups, id) {
     const i = groups.findIndex((g) => g.id === id);
-    if (i <= 0) return 0;
+    if (i <= 0 || this.count(groups[i].levels) > 0) return 0;
     const prev = groups[i - 1];
     const need = prev.id === 'tutorials' ? prev.levels.length : Math.ceil(prev.levels.length / 2);
     return Math.max(0, need - this.count(prev.levels));

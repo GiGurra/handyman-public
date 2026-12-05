@@ -50,3 +50,20 @@ test('progress: an always-open group is open whatever came before', () => {
   assert.equal(P.unlocked(groups, 'b'), false);
   assert.equal(P.unlocked(groups, 'mine'), true);
 });
+
+test('progress: a chapter with a solved floor stays open when the chapters are reordered', () => {
+  const p = new Progress(mem());
+  const before = [{ id: 'a', levels: ['a1', 'a2'] }, { id: 'b', levels: ['b1', 'b2'] }, { id: 'c', levels: ['c1', 'c2'] }];
+  p.record('a1', 3); p.record('b1', 2); p.record('c1', 1);
+  assert.equal(p.unlocked(before, 'c'), true);
+  // c now comes after a new chapter n, never played: c stays open, n opens as usual (b is half done)
+  const after = [{ id: 'a', levels: ['a1', 'a2'] }, { id: 'b', levels: ['b1', 'b2'] }, { id: 'n', levels: ['n1', 'n2', 'n3'] }, { id: 'c', levels: ['c1', 'c2'] }];
+  assert.equal(p.unlocked(after, 'n'), true);
+  assert.equal(p.unlocked(after, 'c'), true);
+  assert.equal(p.missing(after, 'c'), 0);
+  // without a solved floor in it, a chapter still waits for the one before it
+  const q = new Progress(mem());
+  q.record('a1', 3);
+  assert.equal(q.unlocked(after, 'n'), false);
+  assert.equal(q.unlocked(after, 'c'), false);
+});

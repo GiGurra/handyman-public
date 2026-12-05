@@ -673,7 +673,7 @@ function frame(t) {
       const knownBefore = finishedHere.has(S.file) || (isDaily(S.file) ? !!S.daily.get(dayFromKey(S.file)) : !isGenerated(S.file) && S.progress.done(S.file)) || S.file === `shared:${S.maker?.code}`; // (your own floor is not new to you)
       finishedHere.add(S.file);
       if (!isTutorial(S.file) && coach.hintsUsed === 0 && S.playTime < 30 && !knownBefore) counts.add('quick');
-      const openBefore = S.groups.filter((g) => S.progress.unlocked(S.groups, g.id)).length;
+      const openBefore = new Set(S.groups.filter((g) => S.progress.unlocked(S.groups, g.id)).map((g) => g.id));
       if (isDaily(S.file)) {
         const d = dayFromKey(S.file), prev = S.daily.get(d);
         S.daily.record(d, L.numSlices, stars, { late: d < S.startedDay, time: S.playTime });
@@ -684,7 +684,7 @@ function frame(t) {
       const open = S.groups.filter((g) => S.progress.unlocked(S.groups, g.id));
       S.result.time = S.playTime;
       if (isShift(S.file)) S.result.shift = shiftDone(S.file, S.playTime);
-      S.result.newChapter = open.length > openBefore ? open.at(-1).title : null;
+      S.result.newChapter = open.find((g) => !openBefore.has(g.id))?.title ?? null;
       S.result.newBadges = BADGES.filter((b) => !badgesBefore.has(b.id) && earned(facts()).includes(b.id));
       const wait = Math.min(2400, 900 + (renderer.nails?.length ?? 0) * 120);
       setTimeout(() => {
