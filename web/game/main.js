@@ -502,7 +502,7 @@ function App() {
   return html`
     <${Hud} title=${levelTitle(S.file)} slices=${L.numSlices} par=${isTutorial(S.file) ? null : par(L)} canUndo=${L.canUndo && !L.completed} canRedo=${L.canRedo && !L.completed}
       canUndoSlice=${L.canUndoSlice && !L.completed} undoHint=${S.hintAsked && coach.hint?.type === 'undo'} hint=${hint()} muted=${muted} onMute=${onMute} musicOn=${musicOn} onMusic=${onMusic}
-      onHome=${click(() => { saveInProgress(S.level); S.screen = 'levels'; ui(); })} onSettings=${click(() => openSettings())}
+      onHome=${click(() => { saveInProgress(S.level); S.screen = 'menu'; ui(); })} onSettings=${click(() => openSettings())}
       onUndo=${click(() => { mobile.reset(); desktop.reset(); L.undo(); })}
       onRedo=${click(() => { mobile.reset(); desktop.reset(); L.redo(); })}
       onUndoSlice=${click(() => { mobile.reset(); desktop.reset(); L.undoSlice(); })}

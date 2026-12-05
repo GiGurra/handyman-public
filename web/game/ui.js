@@ -343,7 +343,7 @@ export function LevelSelect({ groups, previews, progress, onPick, onBack, onRemo
 export function Hud({ title, slices, par, canUndo, canRedo, canUndoSlice, undoHint, hint, onHome, onUndo, onRedo, onUndoSlice, onReset, onHint, muted, onMute, musicOn, onMusic, onSettings }) {
   return html`<div class="hud">
     <div class="hud-top">
-      <button class="icon" aria-label="menu" title="Levels" onClick=${onHome}>${Icon.home}</button>
+      <button class="icon" aria-label="home" title="Home" onClick=${onHome}>${Icon.home}</button>
       <div class="hud-title">${title}</div>
       <div class=${par != null && slices > par ? 'slices over' : 'slices'} title=${par != null && slices > par ? 'over par: undo a cut to keep three stars' : 'cuts (par)'}>✂ ${slices}${par != null ? html`<span class="par"> / ${par}</span>` : null}</div>
       <${MusicButton} musicOn=${musicOn} onMusic=${onMusic}/>
