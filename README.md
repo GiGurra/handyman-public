@@ -7,8 +7,6 @@ into pieces, then move, turn and snap them into place to fix the floor, in as fe
 
 - 98 levels in 8 chapters after a short tutorial, ordered by difficulty,
   with stars for matching par
-- a daily floor (the same for everyone, worked out on your device from the date), random floors,
-  "Shift" runs of 8 generated floors, and a floor maker whose floors share as links
 - installable as an app (PWA) and playable offline
 - no accounts and no server-side data: your progress stays in your browser
   (Settings → Move your progress copies it to another device or site)
