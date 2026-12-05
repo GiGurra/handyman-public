@@ -11,7 +11,7 @@ build:
 run:
 	go run . --addr 127.0.0.1:8080 --dev web
 
-# Snapshot this commit into ../handyman-public (code only: no music, licences, legacy or notes).
+# Snapshot this commit into ../handyman-mirror (a clone of handyman-public) (code only: no music, licences, legacy or notes).
 # Commits there; PUSH=1 make mirror also pushes it.
 mirror:
 	tools/mirror.sh

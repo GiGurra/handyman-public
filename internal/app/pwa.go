@@ -5,10 +5,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
-	"image"
-	"image/color"
 	"image/png"
-	"math"
 	"net/http"
 	"strings"
 	"sync"
@@ -123,105 +120,4 @@ func (ic *icons) register(mux *http.ServeMux) {
 	}
 	mux.HandleFunc("GET /pwa/{file}", serve)
 	mux.HandleFunc("GET /pwa/{version}/{file}", serve)
-}
-
-// drawIcon draws the app icon: a wooden plank sliced in two on a dark floor, the
-// cut glowing. Coordinates are in a unit square (0..1, y down); maskable icons keep
-// the art inside the central safe zone and fill the whole square.
-func drawIcon(size int, maskable bool) *image.NRGBA {
-	img := image.NewNRGBA(image.Rect(0, 0, size, size))
-	type pt struct{ x, y float64 }
-	inside := func(poly []pt, p pt) bool {
-		in := false
-		for i, j := 0, len(poly)-1; i < len(poly); j, i = i, i+1 {
-			a, b := poly[i], poly[j]
-			if (a.y > p.y) != (b.y > p.y) && p.x < (b.x-a.x)*(p.y-a.y)/(b.y-a.y)+a.x {
-				in = !in
-			}
-		}
-		return in
-	}
-	scale, off := 0.78, 0.11
-	if maskable {
-		scale, off = 0.6, 0.2
-	}
-	tf := func(ps ...pt) []pt {
-		out := make([]pt, len(ps))
-		for i, p := range ps {
-			out[i] = pt{off + p.x*scale, off + p.y*scale}
-		}
-		return out
-	}
-	// The plank (a square) cut along a diagonal-ish line into two pieces, slid apart.
-	g := 0.035
-	pieceA := tf(pt{0.05, 0.12}, pt{0.95 - g, 0.12}, pt{0.05, 0.88 - g})
-	pieceB := tf(pt{0.95 + g*0.2, 0.12 + g*1.2}, pt{0.95 + g*0.2, 0.88 + g*0.2}, pt{0.05 + g*1.2, 0.88 + g*0.2})
-	cutA, cutB := tf(pt{0.95, 0.12})[0], tf(pt{0.05, 0.88})[0]
-	bg := [3]float64{0x1b, 0x23, 0x26}
-	rounded := func(p pt) bool { // rounded-square background for "any" icons
-		if maskable {
-			return true
-		}
-		r := 0.18
-		cx := math.Max(r, math.Min(1-r, p.x))
-		cy := math.Max(r, math.Min(1-r, p.y))
-		return (p.x-cx)*(p.x-cx)+(p.y-cy)*(p.y-cy) <= r*r
-	}
-	wood := func(p pt, tint float64) [3]float64 {
-		// Grain: wavy stripes along x, a few knots of darker tone.
-		v := math.Sin((p.y*38 + math.Sin(p.x*9)*1.4 + math.Sin(p.x*23+p.y*5)*0.35) * 1.0)
-		k := 0.5 + 0.5*v
-		base := [3]float64{214, 160, 96}
-		dark := [3]float64{160, 104, 56}
-		var c [3]float64
-		for i := range c {
-			c[i] = (base[i]*(1-k*0.45) + dark[i]*k*0.45) * tint
-		}
-		return c
-	}
-	const ss = 4 // supersampling per axis
-	for y := 0; y < size; y++ {
-		for x := 0; x < size; x++ {
-			var acc [4]float64
-			for sy := 0; sy < ss; sy++ {
-				for sx := 0; sx < ss; sx++ {
-					p := pt{(float64(x) + (float64(sx)+0.5)/ss) / float64(size), (float64(y) + (float64(sy)+0.5)/ss) / float64(size)}
-					if !rounded(p) {
-						continue
-					}
-					c := bg
-					// Faint floor boards.
-					if math.Mod(p.y*6, 1) < 0.04 {
-						c = [3]float64{bg[0] * 0.8, bg[1] * 0.8, bg[2] * 0.8}
-					}
-					// Glow along the cut.
-					dx, dy := cutB.x-cutA.x, cutB.y-cutA.y
-					t := math.Max(0, math.Min(1, ((p.x-cutA.x)*dx+(p.y-cutA.y)*dy)/(dx*dx+dy*dy)))
-					d := math.Hypot(p.x-(cutA.x+t*dx), p.y-(cutA.y+t*dy))
-					glow := math.Exp(-d * d / 0.0012)
-					for i, gc := range [3]float64{255, 214, 120} {
-						c[i] = c[i]*(1-glow*0.8) + gc*glow*0.8
-					}
-					switch {
-					case inside(pieceA, p):
-						c = wood(p, 1.0)
-					case inside(pieceB, p):
-						c = wood(pt{p.x + 0.3, p.y}, 0.93)
-					}
-					acc[0] += c[0]
-					acc[1] += c[1]
-					acc[2] += c[2]
-					acc[3] += 255
-				}
-			}
-			n := float64(ss * ss)
-			a := acc[3] / n
-			if a == 0 {
-				continue
-			}
-			cov := acc[3] / 255 // colour sums cover only the samples inside the background
-			img.SetNRGBA(x, y, color.NRGBA{uint8(acc[0] / cov), uint8(acc[1] / cov), uint8(acc[2] / cov), uint8(a)})
-		}
-	}
-	return img
 }

@@ -256,23 +256,73 @@ export function LevelSelect({ groups, previews, progress, onPick, onBack, onRemo
   const g = groups[gi];
   const locked = !open(g);
   const next = g.levels.find((x) => !progress.done(x));
-  return html`<div class="screen levels">
+  // Swipe sideways (touch) to the next or previous chapter: the grid follows the finger,
+  // then slides out as the next chapter's grid slides in from the other side (or springs back).
+  const [slide, setSlide] = useState(null);
+  const gridRef = useRef(null);
+  const step = (d) => {
+    const to = groups[gi + d];
+    if (!to || !d) return false;
+    setSlide(d > 0 ? 'from-right' : 'from-left');
+    setTab(to.id);
+    return true;
+  };
+  const swipe = useRef(null);
+  const setX = (x, ms = 0) => {
+    const el = gridRef.current;
+    if (!el) return;
+    el.style.transition = ms ? `transform ${ms}ms ease-out, opacity ${ms}ms ease-out` : 'none';
+    el.style.transform = x ? `translateX(${x}px)` : '';
+    el.style.opacity = x ? String(Math.max(0.3, 1 - Math.abs(x) / innerWidth)) : '';
+  };
+  const onTouchStart = (e) => {
+    const t = e.touches[0];
+    swipe.current = e.touches.length === 1 && !e.target.closest?.('.tabs') ? { x: t.clientX, y: t.clientY, at: performance.now(), dir: null } : null;
+  };
+  const onTouchMove = (e) => {
+    const s0 = swipe.current, t = e.touches[0];
+    if (!s0 || !t) return;
+    const dx = t.clientX - s0.x, dy = t.clientY - s0.y;
+    if (!s0.dir && Math.hypot(dx, dy) > 10) s0.dir = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+    if (s0.dir !== 'x') return;
+    // Past the first or last chapter it only gives a little.
+    const edge = (dx > 0 && gi === 0) || (dx < 0 && gi === groups.length - 1);
+    setX(edge ? dx * 0.25 : dx);
+  };
+  const onTouchEnd = (e) => {
+    const s0 = swipe.current;
+    swipe.current = null;
+    const t = e.changedTouches[0];
+    if (!s0 || !t || s0.dir !== 'x') return;
+    const dx = t.clientX - s0.x;
+    const fast = Math.abs(dx) >= 40 && performance.now() - s0.at < 300;
+    const d = dx < 0 ? 1 : -1;
+    if ((Math.abs(dx) >= innerWidth * 0.25 || fast) && groups[gi + d]) {
+      setX(-d * innerWidth, 140);
+      setTimeout(() => { setX(0); step(d); }, 140);
+    } else setX(0, 180);
+  };
+  return html`<div class="screen levels" onTouchStart=${onTouchStart} onTouchMove=${onTouchMove} onTouchEnd=${onTouchEnd} onTouchCancel=${() => { swipe.current = null; setX(0, 180); }}>
     <header>
       <button class="icon" aria-label="back" onClick=${onBack}>${Icon.back}</button>
       <h2 class="chapter-title">${g.title}</h2>
       <span class="chapter-step">
-        <button class="icon" aria-label="previous chapter" disabled=${gi === 0} onClick=${() => setTab(groups[gi - 1].id)}>‹</button>
-        <button class="icon" aria-label="next chapter" disabled=${gi === groups.length - 1} onClick=${() => setTab(groups[gi + 1].id)}>›</button>
+        <button class="icon" aria-label="previous chapter" disabled=${gi === 0} onClick=${() => step(-1)}>‹</button>
+        <button class="icon" aria-label="next chapter" disabled=${gi === groups.length - 1} onClick=${() => step(1)}>›</button>
       </span>
     </header>
     <nav class="tabs" ref=${tabsRef}>
-      ${groups.map((x) => html`<button class=${x.id === groups[gi].id ? 'tab on' : 'tab'} onClick=${() => setTab(x.id)}>
+      ${groups.map((x) => html`<button class=${x.id === groups[gi].id ? 'tab on' : 'tab'} onClick=${() => { setSlide(null); setTab(x.id); }}>
         ${open(x) ? null : html`<span class="lock">${Icon.lock}</span>`}${x.title}
         <span class="count"><span class="star on">${Icon.star}</span>${progress.total(x.levels)}/${3 * x.levels.length}</span></button>`)}
     </nav>
+    <nav class="chapter-dots" aria-label="chapters">
+      ${groups.map((x, i) => html`<button class=${`dot${i === gi ? ' on' : ''}${open(x) ? '' : ' shut'}`} aria-label=${x.title}
+        aria-current=${i === gi ? 'true' : null} onClick=${() => { if (i !== gi) step(i - gi); }}></button>`)}
+    </nav>
     ${locked ? html`<div class="locked-note"><span class="lock big">${Icon.lock}</span>
       Fix ${progress.missing(groups, g.id)} more ${progress.missing(groups, g.id) === 1 ? 'floor' : 'floors'} in ${groups[gi - 1].title} to open ${g.title}.</div>` : null}
-    <div class=${locked ? 'grid locked' : 'grid'}>
+    <div key=${g.id} ref=${gridRef} class=${`grid${locked ? ' locked' : ''}${slide ? ' slide-' + slide : ''}`}>
       ${g.levels.map((f, i) => html`<div class="tile" key=${f}>
         <button class=${progress.done(f) ? 'level-btn done' : f === next && !locked ? 'level-btn next' : 'level-btn'}
           disabled=${locked} onClick=${() => onPick(f)}>
