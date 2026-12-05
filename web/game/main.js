@@ -581,8 +581,7 @@ window.addEventListener('keydown', (e) => {
 // Android's back button (and the browser's), the way tclaude does it: every level you go
 // into gets a history entry, pushed as you tap (browsers skip entries made without a tap), and
 // back walks them, like Escape. From the menu, back leaves.
-const depthOf = () => (S.screen === 'menu' ? 0 : S.screen === 'settings' && S.settingsFrom === 'play' ? 3
-  : S.screen === 'play' || (S.screen === 'maker' && S.maker?.made) ? 2 : 1);
+const depthOf = () => (S.screen === 'menu' ? 0 : (S.screen === 'settings' && S.settingsFrom === 'play') || (S.screen === 'maker' && S.maker?.made) ? 2 : 1);
 let histDepth = history.state?.handyman ?? 0, ignorePop = false; // (a reload keeps the entries)
 function syncHistory() {
   const want = depthOf();
@@ -603,11 +602,11 @@ window.addEventListener('popstate', () => {
   if (S.screen !== 'menu') back();
 });
 
-/** Escape: one level back (a piece in hand is put back first, by the input handler). */
+/** Escape (and Android back): what the top-left button does (a piece in hand is put back first, by the input handler). */
 function back() {
   const to = (screen) => { audio.click(); S.screen = screen; ui(); };
   switch (S.screen) {
-    case 'play': saveInProgress(S.level); return to('levels'); // from the level, or its completed card
+    case 'play': saveInProgress(S.level); return to('menu'); // as the home button: from the level, or its completed card
     case 'maker':
       if (S.maker?.made) { S.maker.made = null; S.maker.note = null; audio.click(); ui(); return; }
       return to('menu');
