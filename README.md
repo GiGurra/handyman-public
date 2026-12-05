@@ -1,10 +1,8 @@
 # Handyman
 
 [![Play Handyman](https://img.shields.io/badge/%E2%96%B6%20Play%20Handyman-handyman.gigurra.se-c8852f?style=for-the-badge)](https://handyman.gigurra.se)
-[![ci](https://github.com/GiGurra/handyman-public/actions/workflows/ci.yml/badge.svg)](https://github.com/GiGurra/handyman-public/actions/workflows/ci.yml)
 
-**▶ [Play it in your browser: handyman.gigurra.se](https://handyman.gigurra.se)**, free, no sign-up.
-To install it as an app: on Android, Chrome offers *Install* (or ⋮ → *Add to Home screen*);
+Plays in the browser, free, no sign-up. To install it as an app: on Android, Chrome offers *Install* (or ⋮ → *Add to Home screen*);
 on iPhone, Safari's Share → *Add to Home Screen*; on desktop, the install icon in Chrome's
 or Edge's address bar. Once installed it plays offline too.
 
@@ -29,6 +27,8 @@ Made by Johan Kjölhede and Gabriel Klappenbach, who first designed and built it
 Claude Opus 5.5 rebuilding it for the web.
 
 ## Running it
+
+[![ci](https://github.com/GiGurra/handyman-public/actions/workflows/ci.yml/badge.svg)](https://github.com/GiGurra/handyman-public/actions/workflows/ci.yml)
 
 Needs Go (see `go.mod`) and, for the tests, Node.
 
